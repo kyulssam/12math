@@ -845,6 +845,38 @@ div.cd{height:58px;border-radius:12px;background:#F7F4EC;font-size:28px;display:
 .n9lid{font-size:24px;color:#8B5A2B;text-align:center}
 .n9balls{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;font-size:56px;text-align:center}
 .n9ch{font-weight:400;font-size:40px;white-space:nowrap}
+.n9groups{display:flex;gap:22px}
+.n9grp{background:#FFF8E1;border:5px dashed #E8C66A;border-radius:24px;padding:14px;position:relative}
+.n9grp .n9row{font-size:60px;max-width:260px}
+.n9grp.on{border-style:solid;border-color:var(--green);background:#EAFBF3}
+.n9grp.on::after{content:attr(data-c);position:absolute;top:-22px;right:-14px;background:var(--blue);color:#fff;border-radius:999px;font-size:28px;padding:0 14px}
+.n9pile{min-height:70px;max-width:900px}
+.n9bags{display:flex;gap:16px;min-height:110px;flex-wrap:wrap;justify-content:center}
+.n9bag{background:#FFE3DC;border-radius:16px 16px 30px 30px;padding:8px 12px;display:grid;justify-items:center}
+.n9bag .n9row{font-size:30px}.n9bag b{font-weight:400;font-size:26px}
+.n9clk{position:relative}
+.n9mins span{position:absolute;left:50%;top:50%;width:46px;margin:-16px 0 0 -23px;text-align:center;font-size:24px;color:var(--blue)}
+.n9jar{position:relative;width:560px;height:300px;border:6px solid #9ED5F0;border-radius:40px 40px 60px 60px;background:#F2FAFF}
+.n9jar .em{position:absolute;font-size:34px}
+.n9scene{display:flex;gap:70px;align-items:flex-end;font-size:80px}.n9scene .big{font-size:130px}
+.n9lr{display:flex;justify-content:space-between;width:520px;font-size:26px;color:#6E6A5C}
+.n9road{position:relative;width:1000px;height:150px;border-bottom:14px solid #C9CED6;font-size:80px}
+.n9road .em{position:absolute;bottom:4px}.n9road .big{left:20px;font-size:120px}.n9road .n9n{left:260px}.n9road .n9f{left:860px}
+.n9cc{display:flex;gap:70px}
+.n9cbox{display:grid;justify-items:center;gap:10px;background:#F7F4EC;border-radius:24px;padding:16px 30px}
+.n9cbox>b{font-weight:400;font-size:26px}
+.n9cmodel{display:flex;gap:6px;align-items:flex-end;min-height:260px}
+.n9ccol{width:84px;min-height:84px;display:flex;flex-direction:column-reverse;gap:2px;border-bottom:6px solid #B9B2A0;background:none;padding:0}
+button.n9ccol{border:4px dashed #B9B2A0;border-bottom-width:6px;border-radius:12px;min-height:260px;justify-content:flex-start}
+.n9cube{display:block;width:76px;height:76px;margin:0 auto;background:#FFC21A;border:3px solid #B88200;border-radius:6px;box-shadow:inset -8px -8px 0 rgba(0,0,0,.08)}
+.n9baskets{display:flex;gap:50px}
+.n9basket{display:grid;grid-template-columns:repeat(2,70px);gap:10px;padding:24px;border:6px solid #C98A4B;border-radius:20px 20px 50px 50px;background:#FFF3E0}
+.n9shelf{display:flex;gap:24px}
+.n9sh{width:280px;background:#fff;border:6px solid #C98A4B;border-radius:20px;padding:12px;display:grid;gap:8px;font-family:inherit;color:var(--ink)}
+.n9sh b{font-weight:400;font-size:32px}.n9sh div{font-size:52px}
+.n9gh{color:#B9B2A0;font-family:inherit}
+.n9sh.right{border-color:var(--green);background:#EAFBF3}.n9sh.dm{opacity:.4}
+.n9want{margin-top:6px}
 </style>
 </head>
 <body>
@@ -1361,16 +1393,16 @@ const MTABS=[
   {name:'길이·들이 재기',st:'3단계',acts:[{t:'자로 cm 재기',e:'📐',code:'6수학03-01',run:ruler2},{t:'물의 양 (들이)',e:'🥛',code:'6수학03-02',run:capacity}]}]},
  {id:'mid',name:'중1~3',sub:'9수학03',note:'m·kg 단위, 1시간과 60분, 달력 날짜를 가장 기초 수준부터 다뤄요.',groups:[
   {name:'길이와 무게',st:'m · kg',acts:[{t:'1m 알기',e:'📏',code:'9수학03-01',run:meter},{t:'저울로 kg 재기',e:'⚖️',code:'9수학03-02',run:kgscale},{t:'저울 숫자 살펴보기',e:'🔢',code:'9수학03-02',run:scaleWatch},{t:'그림과 무게 숫자 잇기',e:'🏷️',code:'9수학03-02',run:kgMatch},{t:'키 재기',e:'📏',code:'9수학03-01',run:height}]},
-  {name:'시간과 날짜',st:'시간 · 달력',acts:[{t:'60분은 1시간',e:'⏰',code:'9수학03-03',run:hour60},{t:'달력에서 날짜 찾기',e:'📅',code:'9수학03-04',run:calendar},{t:'달력 살펴보기',e:'🔍',code:'9수학03-04',run:calParts}]}]},
+  {name:'시간과 날짜',st:'시간 · 달력',acts:[{t:'긴바늘로 몇 분',e:'🕐',code:'9수학03-03',run:minuteHand},{t:'60분은 1시간',e:'⏰',code:'9수학03-03',run:hour60},{t:'달력에서 날짜 찾기',e:'📅',code:'9수학03-04',run:calendar},{t:'달력 살펴보기',e:'🔍',code:'9수학03-04',run:calParts}]}]},
  {id:'high',name:'고1~3',sub:'12수학03',note:'생활 속 측정 활동과 계획표 읽기를 다뤄요.',groups:[
-  {name:'생활 속 측정',st:'생활',acts:[{t:'측정 도구 고르기',e:'🧰',code:'12수학03-01 ~ 03',run:tools},{t:'하루 계획표',e:'🗓️',code:'12수학03-05 · 06',run:plan}]}]}];
+  {name:'생활 속 측정',st:'생활',acts:[{t:'측정 도구 고르기',e:'🧰',code:'12수학03-01 ~ 03',run:tools},{t:'하루 계획표',e:'🗓️',code:'12수학03-05 · 06',run:plan},{t:'어림하기',e:'🍬',code:'12수학03-04',run:estimate}]}]}];
 const STABS=[
  {id:'prep',name:'준비하기',sub:'초등 기초',note:'입체 모양과 평면 모양, 위치를 다뤄요.',groups:[
   {name:'모양',st:'1단계',acts:[{t:'입체 모양 모으기',e:'📦',code:'4수학02-01 ~ 03',run:solid},{t:'평면 모양 찾기',e:'🔺',code:'6수학02-01 ~ 03',run:flat},{t:'점선 따라 그리기',e:'✍️',code:'6수학02-04',run:trace(false),n:7}]},
-  {name:'위치',st:'2단계',acts:[{t:'위·아래·옆',e:'🐱',code:'2수학02-05 · 6수학02-06',run:position}]}]},
+  {name:'위치',st:'2단계',acts:[{t:'위·아래·옆',e:'🐱',code:'2수학02-05 · 6수학02-06',run:position},{t:'왼쪽·오른쪽, 가깝다·멀다',e:'↔️',code:'6수학02-06 · 07',run:dirLR}]}]},
  {id:'mid',name:'중1~3',sub:'9수학02',note:'사각형·삼각형·원과 쌓기나무를 가장 기초 수준부터 다뤄요.',groups:[
   {name:'도형',st:'평면 도형',acts:[{t:'도형 나누기',e:'🔷',code:'9수학02-01 · 02',run:shapesort},{t:'점 이어 도형 그리기',e:'✏️',code:'9수학02-04',run:dots},{t:'모양자로 본뜨기',e:'📐',code:'9수학02-04',run:trace(true),n:7}]},
-  {name:'쌓기나무',st:'입체',acts:[{t:'쌓기나무 세기',e:'🧊',code:'9수학02-08',run:cubes}]}]},
+  {name:'쌓기나무',st:'입체',acts:[{t:'쌓기나무 세기',e:'🧊',code:'9수학02-08',run:cubes},{t:'보고 똑같이 쌓기',e:'🧱',code:'9수학02-07',run:cubeCopy}]}]},
  {id:'high',name:'고1~3',sub:'12수학02',note:'도형으로 모양을 채우고 생활 공간을 정리해요.',groups:[
   {name:'도형 활용',st:'생활',acts:[{t:'모양 채우기',e:'🏠',code:'12수학02-01 · 02',run:fillpic},{t:'상자 정리하기',e:'🗄️',code:'12수학02-03 · 04',run:shelf}]}]}];
 const PTABS=[
@@ -1378,7 +1410,8 @@ const PTABS=[
   {name:'따라 하기',st:'1단계',acts:[{t:'리듬 따라 하기',e:'🥁',code:'2수학04-01 · 02',run:rhythm},{t:'똑같이 놓기',e:'🍎',code:'4수학04-01',run:copyPat(true)}]},
   {name:'규칙 찾기',st:'2단계',acts:[{t:'다음에 올 것',e:'❓',code:'4수학04-02 · 03 · 6수학04-01',run:nextPat},{t:'규칙대로 놓기',e:'🧩',code:'6수학04-02',run:copyPat(false)},{t:'무늬 꾸미기',e:'🎨',code:'6수학04-03 · 04',run:colorPat}]}]},
  {id:'mid',name:'중1~3',sub:'09수학04',note:'대응 관계를 가장 기초 수준(대응 관계가 있는 것 찾기)부터 다뤄요.',groups:[
-  {name:'대응 관계',st:'짝',acts:[{t:'짝꿍 찾기',e:'🪥',code:'09수학04-01',run:pairMatch},{t:'대응표 채우기',e:'🚗',code:'09수학04-02 · 03',run:corr}]}]},
+  {name:'대응 관계',st:'짝',acts:[{t:'짝꿍 찾기',e:'🪥',code:'09수학04-01',run:pairMatch},{t:'대응표 채우기',e:'🚗',code:'09수학04-02 · 03',run:corr}]},
+  {name:'수의 규칙',st:'수',acts:[{t:'커지는 수의 규칙',e:'🔢',code:'6수학04-01 · 02',run:numPat}]}]},
  {id:'high',name:'고1~3',sub:'12수학04',note:'생활 속 수와 물체의 규칙을 다뤄요.',groups:[
   {name:'생활 속 규칙',st:'생활',acts:[{t:'수의 규칙',e:'🔢',code:'12수학04-01',run:numseq},{t:'신호등·요일 규칙',e:'🚦',code:'12수학04-02 · 03',run:life}]}]}];
 
@@ -1884,6 +1917,69 @@ function chance(c,r,b){const k=r%3;const red=[6,3,0][k],blue=6-red;const balls=s
   el('div','n9box',`<div class="n9lid">상자</div><div class="n9balls">${balls.map(x=>`<span class="em">${x}</span>`).join('')}</div>`,b);const box=el('div','',null,b);
   c.ask('눈을 감고 공을 하나 꺼내요. 빨간 공이 나올까요?');const L=['꼭 나와요','나올 수도 있어요','나오지 않아요'];const why=['빨간 공만 있으니','빨간 공과 파란 공이 섞여 있으니','빨간 공이 없으니'];
   c.choice(L.map((t,i)=>({h:`<b class="n9ch">${t}</b>`,ok:i===k,msg:`${why[k]} ${L[k]}`})),box,{cls:'n2wons',order:1})}
+
+/* ================= 하나 계통 보완 놀이 2 ================= */
+function repAdd(c,r,b){const n=[2,5,3,2,5,3][r%6],k=[3,2,4,4,3,3][r%6];const t=n*k;const row=el('div','n9groups',null,b);
+  const gs=Array.from({length:k},()=>el('button','n9grp',objRow(n),row));let i=0;
+  el('div','n2eq sm',`${Array(k).fill(`<b>${n}</b>`).join('<span>+</span>')}<span>=</span><b class="n2q">?</b>`,b);const box=el('div','',null,b);
+  c.ask(`${n}개씩 ${k}묶음이에요. 묶음을 하나씩 눌러 세어요`,`${cnt(n)} 개씩 ${cnt(k)} 묶음이에요. 묶음을 하나씩 눌러 ${sino(n)}, ${sino(2*n)} 하고 세어 봐요`);c.arm(()=>gs.find(g=>!g.classList.contains('on')));
+  gs.forEach(g=>g.onclick=()=>{if(G.lock||g.classList.contains('on'))return;i++;g.classList.add('on');g.dataset.c=n*i;sfx.tap();say(sino(n*i));if(i===k){clearHint();c.wait(800,()=>{c.ask('모두 몇 개예요?');numPick(c,box,t,1,30,`${n}씩 ${k}묶음은 ${t}. ${Array(k).fill(n).join(' + ')} = ${t}`,`${sino(n)}씩 ${cnt(k)} 묶음은 ${sino(t)}`,{fs:80,d:shuf([t+n,t-n,t+1].filter(x=>x>0&&x!==t))})})}else c.poke()})}
+function groupDiv(c,r,b){const[m,n]=[[6,2],[10,5],[12,3],[8,2],[15,5],[9,3]][r%6];const k=m/n;const pile=el('div','n9row n9pile',null,b);const its=Array.from({length:m},()=>el('span','em',S.obj,pile));
+  const bags=el('div','n9bags',null,b);const btn=el('button','act-btn blue',`${n}개씩 봉지에 담기`,b);const box=el('div','',null,b);let done=0;
+  c.ask(`${m}개를 ${n}개씩 봉지에 담아요. 단추를 눌러요`,`${cnt(m)} 개를 ${cnt(n)} 개씩 봉지에 담아요`);c.arm(()=>btn);
+  btn.onclick=()=>{if(G.lock||done>=k)return;done++;its.slice((done-1)*n,done*n).forEach(e=>e.remove());el('div','n9bag',`<div class="n9row">${Array(n).fill(`<span class="em">${S.obj}</span>`).join('')}</div><b>${done}</b>`,bags);sfx.pop();say(`${cnt(done)} 봉지`);
+    if(done===k){btn.classList.add('used');clearHint();c.wait(700,()=>{c.ask('봉지는 모두 몇 개예요?');numPick(c,box,k,1,10,`${m}개를 ${n}개씩 담으면 ${k}봉지. ${m} ÷ ${n} = ${k}`,`${cnt(m)} 개를 ${cnt(n)} 개씩 담으면 ${cnt(k)} 봉지`,{fs:80,d:shuf([k+1,k-1,n].filter(x=>x>0&&x!==k))})})}else c.poke()}}
+function billSwapOf(T){return(c,r,b)=>{const[n,u]=T[r%T.length];const k=n/u;
+  c.ask(`${mname(n)}을 ${mname(u)}으로 바꿔요. ${mname(u)}을 눌러 모아요`);
+  buildAmt(c,b,{n,goal:`<small>바꿀 돈</small>${money(n,120)}`,fmt:v=>won(v)+'원',read:v=>won(v)+' 원',u:[{v:u,h:money(u,u>=1000?90:null),lab:mname(u)}],clue:`${mname(u)} ${k}${u>=1000?'장':'개'}`,
+    msg:`${won(n)}원 = ${won(u)}원 ${k}${u>=1000?'장':'개'}`,sp:`${mname(n)}은 ${mname(u)} ${cnt(k)} ${u>=1000?'장':'개'}와 같아요`})}}
+function savings(c,r,b){const box=el('div','',null,b);
+  if(r%2===0){const have=[5000,10000,5000,10000][r%4/2|0]||5000;const price=1000*rnd(1,have/1000-1);const left=have-price;const g=pick(GOODS2);
+    el('div','n9pic',`<div class="n2cmp"><b class="n9ch">가진 돈</b>${money(have,150)}</div><span class="n9plus">−</span><div class="n2cmp"><span class="em lg">${g[0]}</span><b class="n2won">${won(price)}원</b></div>`,b);b.appendChild(box);
+    c.ask(`${won(have)}원으로 ${g[1]}를 사면 얼마가 남아요?`,`${sino(have)} 원으로 ${g[1]}를 사면 얼마가 남아요?`);
+    c.choice([{h:`<b class="n2won">${won(left)}원</b>`,ok:1,msg:`${won(have)} − ${won(price)} = ${won(left)}원 남아요`,sp:`${sino(left)} 원이 남아요`},...shuf([left+1000,left-1000,price].filter(x=>x>0&&x!==left)).slice(0,2).map(x=>({h:`<b class="n2won">${won(x)}원</b>`}))],box,{cls:'n2wons'});return}
+  const k=rnd(2,5);el('div','n9pic',`<span class="em" style="font-size:110px">🐷</span><div class="n9row">${Array.from({length:k},(_,i)=>`<div class="n2cmp"><b class="n9ch" style="font-size:24px">${i+1}주</b>${money(1000,90)}</div>`).join('')}</div>`,b);b.appendChild(box);
+  c.ask(`한 주에 1000원씩 ${k}주 동안 저금했어요. 모두 얼마예요?`,`한 주에 천 원씩 ${cnt(k)} 주 동안 저금했어요. 모두 얼마예요?`);
+  c.choice([{h:`<b class="n2won">${won(1000*k)}원</b>`,ok:1,msg:`1000원씩 ${k}주면 ${won(1000*k)}원을 모아요`,sp:`천 원씩 ${cnt(k)} 주면 ${sino(1000*k)} 원을 모아요`},...shuf([1000*(k+1),1000*(k-1),k].filter(x=>x>0)).slice(0,2).map(x=>({h:`<b class="n2won">${won(x)}원</b>`}))],box,{cls:'n2wons'})}
+function minuteHand(c,r,b){const k=[1,3,6,9,4,10,2,8][r%8];const m=5*k;const h=rnd(1,11);const w=el('div','',null,b);w.style.cssText='display:flex;gap:60px;align-items:center';
+  const ck=el('div','n9clk',clockHTML(h,m,360),w);el('div','n9mins',[...Array(12)].map((_,i)=>`<span style="transform:rotate(${i*30}deg) translateY(-215px) rotate(${-i*30}deg)">${(i||12)*5%60}</span>`).join(''),ck);
+  const box=el('div','',null,w);c.ask(`긴바늘(분침)이 ${k}을 가리켜요. 몇 분일까요?`.replace(`${k}을`,`${k}${bat(sino(k))?'을':'를'}`),`긴바늘이 ${sino(k)}${bat(sino(k))?'을':'를'} 가리켜요. 몇 분일까요? 오, 십, 십오 하고 세어 봐요`);
+  c.choice([{h:`<b class="n2won">${m}분</b>`,ok:1,msg:`분침이 ${k}을 가리키면 ${m}분 (5씩 ${k}번)`.replace(`${k}을`,`${k}${bat(sino(k))?'을':'를'}`),sp:`긴바늘이 ${sino(k)}${bat(sino(k))?'을':'를'} 가리키면 ${sino(m)} 분이에요`},...shuf([k,m+5,m-5].filter(x=>x>0&&x!==m)).slice(0,2).map(x=>({h:`<b class="n2won">${x}분</b>`}))],box,{cls:'opts col'})}
+function estimate(c,r,b){const opts=[[18,[5,20,100]],[52,[10,50,200]],[9,[10,30,100]],[95,[20,100,500]],[31,[5,30,100]]][r%5];const[n,choices]=opts;const near=choices.reduce((a,x)=>Math.abs(x-n)<Math.abs(a-n)?x:a);
+  const w=el('div','n9jar',null,b);for(let i=0;i<n;i++){const s=el('span','em',pick(['🍬','🍭','🍬']),w);s.style.left=rnd(4,90)+'%';s.style.top=rnd(4,86)+'%'}
+  const box=el('div','',null,b);c.ask('하나씩 세지 말고 어림해요. 사탕이 대략 몇 개쯤일까요?');
+  c.choice(choices.map(x=>({h:`<b class="n2won">${x}개쯤</b>`,ok:x===near,msg:`대략 ${near}개쯤이에요 (실제로는 ${n}개)`,sp:`대략 ${sino(near)} 개쯤이에요. 실제로는 ${sino(n)} 개예요`})),box,{cls:'n2wons',order:1})}
+function dirLR(c,r,b){const k=r%4;
+  if(k<2){const its=shuf(['🍎','⚽','🧸','📚']).slice(0,2);const left=k===0;const sc=el('div','n9scene',`<span class="em">${its[0]}</span><span class="em big">🐶</span><span class="em">${its[1]}</span>`,b);
+    el('div','n9lr','<span>← 왼쪽</span><span>오른쪽 →</span>',b);const ans=left?its[0]:its[1],oth=left?its[1]:its[0];const box=el('div','',null,b);
+    c.ask(`강아지 ${left?'왼쪽':'오른쪽'}에 있는 것을 눌러요`);c.choice([{h:`<span class="em lg">${ans}</span>`,ok:1,msg:`강아지 ${left?'왼쪽':'오른쪽'}에 있어요`},{h:`<span class="em lg">${oth}</span>`}],box,{cls:'n2two'});return}
+  const near=k===2;const its=shuf(['🌳','🚲','🏪','⛲']).slice(0,2);const sc=el('div','n9road',`<span class="em big">🏠</span><span class="em n9n">${its[0]}</span><span class="em n9f">${its[1]}</span>`,b);const box=el('div','',null,b);
+  const ans=near?its[0]:its[1],oth=near?its[1]:its[0];c.ask(`집에서 더 ${near?'가까운':'먼'} 것을 눌러요`);
+  c.choice([{h:`<span class="em lg">${ans}</span>`,ok:1,msg:`집에서 더 ${near?'가까워요':'멀어요'}`},{h:`<span class="em lg">${oth}</span>`}],box,{cls:'n2two'})}
+function cubeCopy(c,r,b){const T=[[2,1],[1,3],[2,2,1],[3,1,2],[1,2,3]][r%5];const n=T.length;const w=el('div','n9cc',null,b);
+  const mk=(h,box,btn)=>{const col=el(btn?'button':'div','n9ccol',null,box);for(let i=0;i<h;i++)el('i','n9cube',null,col);return col};
+  const left=el('div','n9cbox','<b>보기</b>',w);const lm=el('div','n9cmodel',null,left);T.forEach(h=>mk(h,lm));
+  const right=el('div','n9cbox','<b>내가 쌓기</b>',w);const rm=el('div','n9cmodel',null,right);const have=T.map(()=>0);const cols=T.map(()=>mk(0,rm,1));
+  c.ask('보기와 똑같이 쌓아요. 칸을 누르면 쌓기나무가 올라가요');c.arm(()=>cols[have.findIndex((x,i)=>x<T[i])]);
+  cols.forEach((e,i)=>e.onclick=()=>{if(G.lock)return;if(have[i]>=T[i]){c.miss(e);return}have[i]++;el('i','n9cube',null,e);c.hit(e);say(sino(have.reduce((a,x)=>a+x,0)));if(have.every((x,j)=>x===T[j]))c.wait(500,()=>c.win(`똑같이 쌓았어요! 쌓기나무 ${T.reduce((a,x)=>a+x,0)}개`,`똑같이 쌓았어요. 쌓기나무 ${cnt(T.reduce((a,x)=>a+x,0))} 개`))})}
+function numPat(c,r,b){const k=[1,2,1,10,2,5][r%6];const s=k===10?10:k===5?5:rnd(1,5);const seq=Array.from({length:5},(_,i)=>s+i*k);const hi=r%2?2:4;const ans=seq[hi];
+  const w=el('div','n2seq',null,b);seq.forEach((v,i)=>{el('div','n2sb'+(i===hi?' q':''),i===hi?'?':v,w);if(i<4)el('span','n2arr',`+${k}`,w)});const box=el('div','',null,b);
+  c.ask(`${k}씩 커지는 규칙이에요. ?에 알맞은 수는?`,`${sino(k)}씩 커지는 규칙이에요. 물음표에 알맞은 수는?`);
+  numPick(c,box,ans,0,60,`${k}씩 커져요: ${seq.join(', ')}`,`${sino(k)}씩 커져요`,{d:shuf([ans+1,ans-1,ans+k].filter(x=>x>=0&&x!==ans))})}
+function findRule(c,r,b){const byColor=r%2===0;const C=[['#E5362A','빨강'],['#3D7BFF','파랑']],T=[['o','동그라미'],['t','세모']];
+  const w=el('div','n9baskets',null,b);for(let g=0;g<2;g++){const bk=el('div','n9basket',null,w);for(let i=0;i<4;i++){const t=byColor?pick(T)[0]:T[g][0];const col=byColor?C[g][0]:pick(C)[0];bk.insertAdjacentHTML('beforeend',shp(t,62,col,0))}}
+  const box=el('div','',null,b);c.ask('무엇에 따라 나누었을까요?');
+  c.choice([{h:'<b class="n9ch">색깔</b>',ok:byColor},{h:'<b class="n9ch">모양</b>',ok:!byColor}],box,{cls:'n2wons',order:1,onok:()=>c.wait(200,()=>c.win(byColor?'색깔에 따라 나누었어요 (빨강, 파랑)':'모양에 따라 나누었어요 (동그라미, 세모)'))})}
+function twoRule(c,r,b){const C=[['#E5362A','빨간'],['#3D7BFF','파란']],T=[['o','동그라미'],['s','네모'],['t','세모']];const tc=C[r%2],tt=T[r%3];
+  let list=[];for(const cc of C)for(const t of T)list.push([t[0],cc[0]]);list=shuf([...list,[tt[0],tc[0]],...shuf(list).slice(0,1)]);
+  const g=el('div','n2shapes',null,b);const isT=x=>x[0]===tt[0]&&x[1]===tc[0];const bs=list.map(x=>{const e=el('button','n2sh',shp(x[0],100,x[1],0),g);e.x=x;return e});const goal=bs.filter(e=>isT(e.x)).length;let k=0;
+  c.ask(`${tc[1]} ${jo(tt[1],'을','를')} 모두 눌러요`);c.arm(()=>bs.find(e=>isT(e.x)&&!e.classList.contains('right')));
+  bs.forEach(e=>e.onclick=()=>{if(G.lock||e.classList.contains('right'))return;if(!isT(e.x)){c.miss(e);return}e.classList.add('right');k++;c.hit(e);say(sino(k));if(k===goal)c.wait(500,()=>c.win(`색깔과 모양, 두 가지를 보고 찾았어요! ${tc[1]} ${tt[1]} ${goal}개`))})}
+const SHELF=[['과일',['🍎','🍌','🍇']],['음료',['🥛','🧃','💧']],['과자',['🍪','🍫','🍬']]];
+function shelfFind(c,r,b){const si=r%3;const it=pick(SHELF[si][1]);const nm={'🍎':'사과','🍌':'바나나','🍇':'포도','🥛':'우유','🧃':'주스','💧':'물','🍪':'과자','🍫':'초콜릿','🍬':'사탕'}[it];
+  const w=el('div','n9shelf',null,b);const bs=SHELF.map(([n,its])=>el('button','n9sh',`<b>${n}</b><div>${its.filter(x=>x!==it).map(x=>`<span class="em">${x}</span>`).join('')}<span class="em n9gh">?</span></div>`,w));
+  el('div','n9want',`<span class="em lg">${it}</span>`,b);c.ask(`${jo(nm,'은','는')} 어느 칸에 있을까요?`);
+  pickOn(c,bs,bs[si],()=>{const gh=bs[si].querySelector('.n9gh');if(gh){gh.textContent=it;gh.classList.remove('n9gh')}sfx.pop();c.wait(400,()=>c.win(`${nm}${bat(nm)?'은':'는'} ${SHELF[si][0]} 칸에 있어요`))})}
 /* ================= 둘(새싹) 목록 ================= */
 const TABS2=[
  {id:'u1',name:'1단원',sub:'100까지의 수',note:'10씩 묶어 세고 100까지의 수를 알아요. (6수학01-01 · 02)',groups:[{name:'100까지의 수',st:'1단원',acts:[
@@ -1979,11 +2075,13 @@ const TABS=[
    {t:'몇백 더하기·빼기',e:'📦',code:'9수학01-04 ~ 06',run:addsub(100,[[2,1,'+'],[3,2,'+'],[4,1,'-'],[5,2,'-'],[1,3,'+']],9)},
    {t:'10을 넘는 더하기',e:'🔵',code:'9수학01-07',run:carry},
    {t:'묶어 세기',e:'👟',code:'9수학01-08',run:groups},
+   {t:'같은 수 여러 번 더하기',e:'➕',code:'9수학01-08',run:repAdd},
    {t:'곱셈구구',e:'✖️',code:'9수학01-09 · 10',run:times}]},
   {name:'화폐',st:'지폐 활용',acts:[
    {t:'지폐 고르기',e:'💴',code:'9수학01-11',run:pickBill},
    {t:'지갑에 넣기',e:'👛',code:'9수학01-11 · 12수학01-15',run:wallet},
-   {t:'가게 놀이',e:'🛒',code:'6수학01-11 · 9수학01-14',run:shop}]}]},
+   {t:'가게 놀이',e:'🛒',code:'6수학01-11 · 9수학01-14',run:shop},
+   {t:'오만 원 바꾸기',e:'💛',code:'9수학01-12',run:billSwapOf([[50000,10000],[10000,1000],[50000,10000],[10000,5000]])}]}]},
  {id:'high',name:'고1~3',sub:'12수학01',note:'고등학교 1~3학년군 성취기준의 가장 기초 수준(천 모형 찾기, 생활 속 수 따라 읽기, 구체물 나누기)부터 시작해요.',groups:[
   {name:'수',st:'네 자리 수 · 생활 속 수',acts:[
    {t:'1000 만나기',e:'🟪',code:'12수학01-01',run:bundle(1000)},
@@ -1994,19 +2092,22 @@ const TABS=[
   {name:'수의 연산',st:'더하기·빼기·나누기',acts:[
    {t:'몇천 더하기·빼기',e:'📚',code:'12수학01-07 ~ 09',run:addsub(1000,[[2,1,'+'],[3,2,'+'],[5,2,'-'],[4,1,'-'],[1,4,'+']],8)},
    {t:'10을 넘는 빼기',e:'🔴',code:'12수학01-10',run:teens},
-   {t:'똑같이 나누기',e:'🍪',code:'12수학01-11 ~ 13',run:share}]}]}
+   {t:'똑같이 나누기',e:'🍪',code:'12수학01-11 ~ 13',run:share},
+   {t:'묶어서 나누기',e:'🛍️',code:'12수학01-11 · 12',run:groupDiv},
+   {t:'용돈과 저금',e:'🐷',code:'12수학01-15',run:savings}]}]}
 ];
 const DTABS=[
  {id:'prep',name:'준비하기',sub:'초등 기초',note:'한 가지 기준(색깔, 모양)에 따라 나누어 담아요.',groups:[
-  {name:'분류하기',st:'1단계',acts:[{t:'색깔·모양으로 나누기',e:'🧺',code:'4수학05-02 · 6수학05-02',run:classify}]}]},
+  {name:'분류하기',st:'1단계',acts:[{t:'색깔·모양으로 나누기',e:'🧺',code:'4수학05-02 · 6수학05-02',run:classify},{t:'무엇으로 나눴을까?',e:'🤔',code:'4수학05-01 · 6수학05-01',run:findRule}]}]},
  {id:'mid',name:'중1~3',sub:'9수학05',note:'중학교 1~3학년군 성취기준의 가장 기초 수준(칸 안에 개수만큼 그림 붙이기, 더 많은 것 찾기)부터 시작해요.',groups:[
   {name:'그림그래프',st:'그래프',acts:[
    {t:'그림그래프 만들기',e:'📊',code:'9수학05-02',run:gmake},
    {t:'그림그래프 보고 찾기',e:'🔎',code:'9수학05-03',run:gread},
    {t:'나누고 그래프 꾸미기',e:'🧸',code:'9수학05-01 · 02 · 03',run:classGraph},
    {t:'그래프 판 살펴보기',e:'👀',code:'9수학05-03',run:graphLook},
-   {t:'나올까? 안 나올까?',e:'🎲',code:'9수학05-04',run:chance}]}]},
- {id:'high',name:'고1~3',sub:'12수학05',note:'생활 속 그래프 놀이는 곧 추가돼요.',groups:[]}];
+   {t:'나올까? 안 나올까?',e:'🎲',code:'9수학05-04',run:chance},
+   {t:'두 가지를 보고 찾기',e:'🎯',code:'9수학05-01',run:twoRule}]}]},
+ {id:'high',name:'고1~3',sub:'12수학05',note:'생활 속에서 분류된 물건을 찾고, 그래프와 가능성을 경험해요.',groups:[{name:'생활 속 자료',st:'생활',acts:[{t:'진열대에서 찾기',e:'🏪',code:'12수학05-02',run:shelfFind},{t:'생활 그래프 읽기',e:'📊',code:'12수학05-03 · 04',run:barRead},{t:'일어날까? 안 일어날까?',e:'🎲',code:'12수학05-05',run:chance}]}]}];
 let DOM=null,tabId='prep';
 function renderTabs(){const TT=DOM.tabs;$('#tabs').classList.toggle('many',TT.length>3);$('#tabs').innerHTML=TT.map(t=>`<button class="tab${t.id===tabId?' on':''}" data-t="${t.id}">${t.name}<small>${t.sub}</small></button>`).join('');document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{tabId=b.dataset.t;try{localStorage.setItem('hanadul-tab-'+DOM.key,tabId)}catch(e){}sfx.tap();say(TT.find(t=>t.id===tabId).name);renderTabs();renderList()})}
 function renderList(){const T=DOM.tabs.find(t=>t.id===tabId)||DOM.tabs[0];$('#list').innerHTML=(STG===2&&DOM.key==='num2'&&/^u[12347]$/.test(T.id)?`<div class="lvbar"><p class="secnote">${T.note}</p><span>수준</span>${['하','중','상'].map((x,i)=>`<button data-lv="${i}" class="${(S.lv||0)===i?'on':''}">${x}</button>`).join('')}</div>`:`<p class="secnote">${T.note}</p>`)+(T.groups.length?'':'<div class="empty"><span class="em">🌱</span><b>곧 새로운 놀이가 들어와요</b></div>')+T.groups.map((g,gi)=>`<div class="lgrp"><h3><i>${g.st}</i>${g.name}</h3><div class="cards">${g.acts.map((a,ai)=>`<button class="card" data-g="${gi}" data-a="${ai}"><span class="em">${a.e}</span><b>${a.t}</b><small>${a.code}</small></button>`).join('')}</div></div>`).join('');$('#list').scrollTop=0;document.querySelectorAll('.lvbar button').forEach(b=>b.onclick=()=>{S.lv=+b.dataset.lv;saveS();sfx.tap();say(['하','중','상'][S.lv]);renderList()});
