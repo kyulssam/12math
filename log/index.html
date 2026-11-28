@@ -123,7 +123,7 @@ td{padding:8px;border-bottom:2px solid var(--line);vertical-align:top}
 
 <!-- 선생님 -->
 <section id="teacher" class="hide">
- <div id="pinBox" class="card"><h2>선생님 비밀번호</h2><div class="row"><input id="pinIn" type="password" inputmode="numeric" placeholder="비밀번호"><button class="save" id="pinBtn">들어가기</button></div><p class="note" id="pinMsg"></p></div>
+ <div id="pinBox" class="card"><h2>선생님 비밀번호</h2><div class="row"><input id="pinIn" type="password" inputmode="numeric" placeholder="비밀번호"><button class="save" id="pinBtn">들어가기</button></div><p class="note" id="pinMsg"></p><button class="ghost" id="resetApi">주소 다시 넣기</button></div>
  <div id="tWrap" class="hide">
   <div class="tabs"><button data-t="pend" class="on">확인 대기 <span id="pendN"></span></button><button data-t="stu">학생별 정리</button><button data-t="mng">학생 관리</button><button id="reload">새로고침</button><button id="csvBtn">CSV 내보내기</button></div>
   <div id="t-pend"></div>
@@ -186,7 +186,7 @@ function saveCfg(){try{localStorage.setItem('hdlog',JSON.stringify(CFG))}catch(e
 let QUEUE=[];try{QUEUE=JSON.parse(localStorage.getItem('hdlog-q')||'[]')}catch(e){}
 const saveQ=()=>{try{localStorage.setItem('hdlog-q',JSON.stringify(QUEUE))}catch(e){};$('#queueInfo').textContent=QUEUE.length?`보내지 못한 기록 ${QUEUE.length}개 (인터넷이 연결되면 자동으로 보내요)`:''};
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),2200)}
-async function api(req){const r=await fetch(CFG.api,{method:'POST',body:JSON.stringify(req)});const j=await r.json();if(!j.ok)throw new Error(j.error||'오류');return j}
+async function api(req){const r=await fetch(CFG.api,{method:'POST',body:JSON.stringify(req)});const t=await r.text();let j;try{j=JSON.parse(t)}catch(e){throw new Error('Apps Script가 기록장 대신 웹 페이지를 보냈어요. ① 주소가 /exec로 끝나는 웹 앱 URL인지 ② 배포의 액세스 권한이 "모든 사용자"인지 확인하고, 아래 [주소 다시 넣기]를 눌러 주세요.')}if(!j.ok)throw new Error(j.error||'오류');return j}
 let PIN=sessionStorage.getItem('hdlog-pin')||'';
 function show(id){['setup','input','teacher'].forEach(x=>$('#'+x).classList.toggle('hide',x!==id))}
 
@@ -299,7 +299,8 @@ $('#csvBtn').onclick=()=>{const rows=DATA.checks;if(!rows.length){toast('내보�
   const csv='\uFEFF'+keys.map(q).join(',')+'\r\n'+rows.map(r=>keys.map(k=>q(r[k])).join(',')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const d=new Date();a.download=`하나둘기록_${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}.csv`;document.body.appendChild(a);a.click();a.remove();toast('CSV 파일을 내려받았어요')};
 $('#pinBtn').onclick=async()=>{PIN=$('#pinIn').value.trim();try{await api({action:'login',pin:PIN});sessionStorage.setItem('hdlog-pin',PIN);$('#pinBox').classList.add('hide');$('#tWrap').classList.remove('hide');tload()}catch(e){$('#pinMsg').textContent=e.message;PIN=''}};
 let MODE='input';$('#modeBtn').onclick=()=>{MODE=MODE==='input'?'teacher':'input';route()};
-$('#setupSave').onclick=()=>{CFG.api=$('#apiIn').value.trim();CFG.code=$('#codeIn').value.trim();saveCfg();route()};
+$('#resetApi').onclick=()=>{$('#apiIn').value=CFG.api||'';$('#codeIn').value=CFG.code||'';show('setup')};
+$('#setupSave').onclick=()=>{const u=$('#apiIn').value.trim();if(!/^https:\/\/script\.google\.com\/.+\/exec$/.test(u)){toast('https://script.google.com/…/exec 형태의 웹 앱 URL을 넣어 주세요');return}CFG.api=u;CFG.code=$('#codeIn').value.trim();saveCfg();route()};
 function route(){if(!CFG.api){show('setup');return}$('#modeBtn').textContent=MODE==='input'?'선생님':'입력 화면';$('#who').textContent=MODE==='input'?'지원인력 입력':'특수교사';
   if(MODE==='input'){show('input');loadRoster();flush()}else{show('teacher');TT='pend';if(PIN){$('#pinBox').classList.add('hide');$('#tWrap').classList.remove('hide');tload()}}}
 window.addEventListener('online',flush);route();try{if(!localStorage.getItem('hdlog-guide')&&CFG.api)openGuide(0)}catch(e){}
