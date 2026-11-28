@@ -83,6 +83,7 @@ td{padding:8px;border-bottom:2px solid var(--line);vertical-align:top}
 @media print{#guide{position:static}#guide .gh{display:none}.gp{font-size:16px}.gcard{grid-template-columns:44px 1fr}.gcard .gi{font-size:30px}}
 @media print{header,.tabs,.noprint{display:none!important}body{background:#fff}.card{box-shadow:none;border:1px solid #ccc}}
 </style></head><body>
+<div id="demoBar" class="hide" style="background:#3D7BFF;color:#fff;text-align:center;padding:8px;font-size:18px">🧪 체험 모드 · 가상 학생과 가상 기록이에요. 새로고침하면 처음으로 돌아가요. 선생님 비밀번호 <b>0000</b></div>
 <header><h1>📝 하나둘 기록장</h1><span class="who" id="who">지원인력 입력</span><button class="hb gbtn" id="guideBtn">📖 안내문</button><button class="hb" id="modeBtn">선생님</button></header>
 <main>
 
@@ -181,12 +182,30 @@ const isNum=v=>typeof v==='number'&&v>=1&&v<=5;
 const $=s=>document.querySelector(s);const el=(t,c,h,p)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;if(p)p.appendChild(e);return e};
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let CFG={};try{CFG=JSON.parse(localStorage.getItem('hdlog')||'{}')}catch(e){}
+/* 체험 모드 (?demo=1): 가상 학생·가상 기록으로 이 화면 안에서만 동작해요. 실제 시트에 연결하지 않아요 */
+const DEMO=new URLSearchParams(location.search).get('demo')==='1';
+const DD=(()=>{const now=Date.now(),d=k=>new Date(now-k*864e5).toISOString();const st=[{'반':'체험반','별명':'가상 고래'},{'반':'체험반','별명':'가상 별'}];
+  const mk=(id,k,al,s,dm,tb,a,aid,sc,done,app)=>Object.assign({ID:id,'시각':d(k),'반':'체험반','별명':al,'단계':s,'영역':dm,'탭':tb,'놀이':a,'놀이 번호':aid,'수준':'','점수':sc,'끝까지':done,'상태':'반영','확인일':'','교사 메모':'','앱 정답 안내(관찰)':''},app?{'앱 문항':app[0],'앱 혼자 정답':app[1],'앱 도움 문항':app[2],'앱 틀린 횟수':app[3],'앱 걸린 시간(초)':app[4],'앱 도움 방식':'step'}:{});
+  const ck=[mk('d1',9,'가상 고래','하나','수와 연산','준비하기 초등 기초','모두 몇 개일까?','1-113',2,'O',[5,1,3,2,210]),mk('d2',6,'가상 고래','하나','수와 연산','준비하기 초등 기초','모두 몇 개일까?','1-113',3,'O',[5,2,2,1,180]),mk('d3',3,'가상 고래','하나','수와 연산','준비하기 초등 기초','모두 몇 개일까?','1-113',4,'O',[5,4,1,0,150]),mk('d4',1,'가상 고래','하나','수와 연산','준비하기 초등 기초','모두 몇 개일까?','1-113',5,'O',[5,5,0,0,120]),
+    mk('d5',4,'가상 별','둘','수와 연산','3단원 크기 비교','악어 부등호','2-010',4,'O',[8,6,1,2,300]),mk('d6',2,'가상 별','둘','수와 연산','3단원 크기 비교','악어 부등호','2-010',5,'O',[8,7,0,1,260])];
+  const pend=mk('d7',0,'가상 별','둘','수와 연산','3단원 크기 비교','악어 부등호','2-010',5,'O',[8,8,0,0,240]);pend['상태']='대기';ck.push(pend);
+  return{students:st,checks:ck,memos:[{'시각':d(2),'반':'체험반','별명':'가상 고래','메모':'(체험용 예시) 하나씩 짚어 센 뒤 마지막 수를 말하는 전략이 생김.'}]}})();
+async function demoApi(req){const a=req.action;await new Promise(r=>setTimeout(r,150));
+  if(a==='roster')return{ok:true,students:DD.students};
+  if(a==='add'){const x=req.entry;const ap=x.app||{};DD.checks.push({ID:'d'+Date.now(),'시각':new Date().toISOString(),'반':x.cls,'별명':x.alias,'단계':x.stage,'영역':x.dom,'탭':x.tab,'놀이':x.act,'놀이 번호':x.aid||'','수준':x.lv,'점수':x.score||'','끝까지':x.done,'상태':'대기','확인일':'','교사 메모':'','앱 정답 안내(관찰)':x.apphelp||'','앱 문항':ap.n==null?'':ap.n,'앱 혼자 정답':ap.indep==null?'':ap.indep,'앱 도움 문항':ap.helped==null?'':ap.helped,'앱 틀린 횟수':ap.miss==null?'':ap.miss,'앱 걸린 시간(초)':ap.sec==null?'':ap.sec,'앱 도움 방식':ap.prompt||''});return{ok:true}}
+  if(req.pin!=='0000')return{ok:false,error:'체험용 비밀번호는 0000이에요'};
+  if(a==='login')return{ok:true};if(a==='all')return Object.assign({ok:true},DD);
+  if(a==='review'){DD.checks.forEach(c=>{if(req.ids.includes(c.ID))c['상태']=req.status});return{ok:true}}
+  if(a==='memo'){DD.memos.push({'시각':new Date().toISOString(),'반':req.cls,'별명':req.alias,'메모':req.text});return{ok:true}}
+  if(a==='addStudent'){if(DD.students.some(r=>r['반']===req.cls&&r['별명']===req.alias))return{ok:false,error:'이미 있는 별명이에요'};DD.students.push({'반':req.cls,'별명':req.alias});return{ok:true}}
+  if(a==='removeStudent'){const b=DD.students.length+DD.checks.length;DD.students=DD.students.filter(r=>!(r['반']===req.cls&&r['별명']===req.alias));DD.checks=DD.checks.filter(r=>!(r['반']===req.cls&&r['별명']===req.alias));return{ok:true,n:b-DD.students.length-DD.checks.length}}
+  return{ok:false,error:'체험 모드에서는 할 수 없어요'}}
 const qp=new URLSearchParams(location.search);if(qp.get('api')){CFG.api=qp.get('api');CFG.code=qp.get('code')||CFG.code||'';saveCfg();history.replaceState(null,'',location.pathname)}
-function saveCfg(){try{localStorage.setItem('hdlog',JSON.stringify(CFG))}catch(e){}}
+function saveCfg(){if(DEMO)return;try{localStorage.setItem('hdlog',JSON.stringify(CFG))}catch(e){}}
 let QUEUE=[];try{QUEUE=JSON.parse(localStorage.getItem('hdlog-q')||'[]')}catch(e){}
 const saveQ=()=>{try{localStorage.setItem('hdlog-q',JSON.stringify(QUEUE))}catch(e){};$('#queueInfo').textContent=QUEUE.length?`보내지 못한 기록 ${QUEUE.length}개 (인터넷이 연결되면 자동으로 보내요)`:''};
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),2200)}
-async function api(req){const r=await fetch(CFG.api,{method:'POST',body:JSON.stringify(req)});const t=await r.text();let j;try{j=JSON.parse(t)}catch(e){throw new Error('Apps Script가 기록장 대신 웹 페이지를 보냈어요. ① 주소가 /exec로 끝나는 웹 앱 URL인지 ② 배포의 액세스 권한이 "모든 사용자"인지 확인하고, 아래 [주소 다시 넣기]를 눌러 주세요.')}if(!j.ok)throw new Error(j.error||'오류');return j}
+async function api(req){if(DEMO){const j=await demoApi(req);if(!j.ok)throw new Error(j.error);return j}const r=await fetch(CFG.api,{method:'POST',body:JSON.stringify(req)});const t=await r.text();let j;try{j=JSON.parse(t)}catch(e){throw new Error('Apps Script가 기록장 대신 웹 페이지를 보냈어요. ① 주소가 /exec로 끝나는 웹 앱 URL인지 ② 배포의 액세스 권한이 "모든 사용자"인지 확인하고, 아래 [주소 다시 넣기]를 눌러 주세요.')}if(!j.ok)throw new Error(j.error||'오류');return j}
 let PIN=sessionStorage.getItem('hdlog-pin')||'';
 function show(id){['setup','input','teacher'].forEach(x=>$('#'+x).classList.toggle('hide',x!==id))}
 
@@ -199,7 +218,7 @@ $('#guideBtn').onclick=()=>openGuide(0);$('#guideClose').onclick=()=>$('#guide')
 /* ---------- 이 태블릿의 하나둘 수학 결과 (같은 주소에서만 읽혀요) ---------- */
 const RKEY='hanadul-results';
 const recAll=()=>{try{return JSON.parse(localStorage.getItem(RKEY)||'[]')}catch(e){return[]}};
-const recMark=id=>{try{const a=recAll();const x=a.find(r=>r.id===id);if(x){x.sent=1;localStorage.setItem(RKEY,JSON.stringify(a))}}catch(e){}};
+const recMark=id=>{if(DEMO)return;try{const a=recAll();const x=a.find(r=>r.id===id);if(x){x.sent=1;localStorage.setItem(RKEY,JSON.stringify(a))}}catch(e){}};
 const PROMPT={step:'단계별 도움',finger:'바로 손가락',wrong:'틀렸을 때만',teacher:'선생님만'};
 const ago=t=>{const m=Math.round((Date.now()-t)/60000);return m<1?'방금':m<60?`${m}분 전`:m<1440?`${Math.round(m/60)}시간 전`:`${Math.round(m/1440)}일 전`};
 const mmss=s=>`${Math.floor(s/60)}분 ${s%60}초`;
@@ -317,11 +336,12 @@ document.querySelectorAll('.tabs [data-t]').forEach(b=>b.onclick=()=>{TT=b.datas
 $('#csvBtn').onclick=()=>{const rows=DATA.checks;if(!rows.length){toast('내보낼 기록이 없어요');return}const keys=[...new Set(rows.flatMap(r=>Object.keys(r)))];const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
   const csv='\uFEFF'+keys.map(q).join(',')+'\r\n'+rows.map(r=>keys.map(k=>q(r[k])).join(',')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const d=new Date();a.download=`하나둘기록_${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}.csv`;document.body.appendChild(a);a.click();a.remove();toast('CSV 파일을 내려받았어요')};
 $('#pinBtn').onclick=async()=>{PIN=$('#pinIn').value.trim();try{await api({action:'login',pin:PIN});sessionStorage.setItem('hdlog-pin',PIN);$('#pinBox').classList.add('hide');$('#tWrap').classList.remove('hide');tload()}catch(e){$('#pinMsg').textContent=e.message;PIN=''}};
-let MODE='input';$('#modeBtn').onclick=()=>{MODE=MODE==='input'?'teacher':'input';route()};
+let MODE=DEMO&&new URLSearchParams(location.search).get('mode')==='teacher'?'teacher':'input';$('#modeBtn').onclick=()=>{MODE=MODE==='input'?'teacher':'input';route()};
 $('#resetApi').onclick=()=>{$('#apiIn').value=CFG.api||'';$('#codeIn').value=CFG.code||'';show('setup')};
 $('#setupSave').onclick=()=>{const u=$('#apiIn').value.trim();if(!/^https:\/\/script\.google\.com\/.+\/exec$/.test(u)){toast('https://script.google.com/…/exec 형태의 웹 앱 URL을 넣어 주세요');return}CFG.api=u;CFG.code=$('#codeIn').value.trim();saveCfg();route()};
-function route(){if(!CFG.api){show('setup');return}$('#modeBtn').textContent=MODE==='input'?'선생님':'입력 화면';$('#who').textContent=MODE==='input'?'지원인력 입력':'특수교사';
+function route(){if(!CFG.api&&!DEMO){show('setup');return}$('#modeBtn').textContent=MODE==='input'?'선생님':'입력 화면';$('#who').textContent=MODE==='input'?'지원인력 입력':'특수교사';
   if(MODE==='input'){show('input');loadRoster();flush()}else{show('teacher');TT='pend';if(PIN){$('#pinBox').classList.add('hide');$('#tWrap').classList.remove('hide');tload()}}}
-window.addEventListener('online',flush);route();try{if(!localStorage.getItem('hdlog-guide')&&CFG.api)openGuide(0)}catch(e){}
+if(DEMO){$('#demoBar').classList.remove('hide');QUEUE=[]}
+window.addEventListener('online',flush);route();try{if(!DEMO&&!localStorage.getItem('hdlog-guide')&&CFG.api)openGuide(0);if(DEMO&&MODE==='input'&&new URLSearchParams(location.search).get('guide')==='1')openGuide(0)}catch(e){}
 window.addEventListener('focus',()=>{if(MODE==='input'&&!$('#input').classList.contains('hide'))renderInput()});
 </script></body></html>
