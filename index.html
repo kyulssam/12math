@@ -820,6 +820,12 @@ div.cd{height:58px;border-radius:12px;background:#F7F4EC;font-size:28px;display:
 .n2th{background:#FFF3C4;white-space:nowrap}
 .n2td{justify-content:center;font-size:40px;background:#fff}
 .n2td.n2now{outline:5px solid var(--blue);outline-offset:-5px}
+.n9dots{display:grid;grid-template-columns:repeat(5,44px);gap:6px;justify-content:center;min-height:96px;font-size:38px}
+.n9teen{display:flex;align-items:center;gap:30px}
+.n9plus{font-size:70px;color:#B9B2A0}
+.n9loose{display:grid;grid-template-columns:repeat(3,92px);gap:16px}
+.n2pt.n9tp{width:64px;height:64px;margin:-32px 0 0 -32px;background:var(--red);color:#fff;border-color:#fff;box-shadow:0 0 0 4px var(--red)}
+.n2pt.n9tp.on{background:#fff;color:var(--red)}
 </style>
 </head>
 <body>
@@ -1789,6 +1795,27 @@ function tally(c,r,b){const th=GTH[r%4];const R=3;const counts=shuf([2,3,4,5,6])
     cellv[i].classList.add('n2now');c.ask(gQ(th,i),gQ(th,i)+' 그림을 눌러 표시하며 세어 봐요');const ii=i;numPick(c,box,counts[ii],1,8,null,null,{fs:72,onok:()=>{cellv[ii].textContent=counts[ii];cellv[ii].classList.remove('n2now');sfx.pop();i++;c.wait(500,()=>{G.lock=false;next()})}})};
   next()}
 
+
+/* ================= 하나 → 둘 다리 놀이 ================= */
+function cmp9(c,r,b){const P=[[3,7],[8,5],[2,6],[9,4],[5,1],[6,8],[7,3],[4,9]];let[a,d]=P[r%P.length];if(r%2)[a,d]=[d,a];const askBig=r%3!==2;const ans=askBig?Math.max(a,d):Math.min(a,d),oth=a+d-ans;
+  c.ask(askBig?'더 큰 수를 눌러요':'더 작은 수를 눌러요');const box=el('div','',null,b);
+  const H=v=>`<div class="n2cmp">${numH(v,150)}<div class="n9dots">${Array.from({length:v},()=>`<span class="em">${S.obj}</span>`).join('')}</div></div>`;
+  c.choice([{h:H(ans),ok:1},{h:H(oth)}],box,{cls:'n2two',keep:1,onok:()=>c.wait(400,()=>c.win2(both(ans,oth),bothSay(ans,oth)))})}
+function teen(c,r,b){const k=[3,5,2,7,4,6,8,1][r%8];const n=10+k;const w=el('div','n9teen',null,b);const fr=el('div','tf',null,w);for(let i=0;i<10;i++)el('div','cell','<i class="dot r"></i>',fr);
+  el('span','n9plus','+',w);const lo=el('div','n9loose',null,w);const ds=Array.from({length:k},()=>el('button','n2dot',null,lo));const box=el('div','',null,b);let i=0;
+  c.ask('10은 다 셌어요. 남은 점을 눌러 이어 세어요','십은 다 셌어요. 남은 점을 하나씩 눌러 열하나, 열둘 하고 이어 세어 봐요');say('열');c.arm(()=>ds.find(x=>!x.classList.contains('on')));
+  const TEEN=['열','열하나','열둘','열셋','열넷','열다섯','열여섯','열일곱','열여덟','열아홉'];
+  ds.forEach(e=>e.onclick=()=>{if(G.lock||e.classList.contains('on'))return;i++;e.classList.add('on');e.textContent=10+i;sfx.tap();say(TEEN[i]);if(i===k){clearHint();c.wait(900,()=>{c.ask(`10과 ${k}${bat(sino(k))?'은':'는'} 얼마예요?`);numPick(c,box,n,1,19,`10과 ${k}${bat(sino(k))?'은':'는'} ${n}`,`십과 ${sino(k)}${bat(sino(k))?'은':'는'} ${sino(n)}, ${TEEN[k]}`,{d:shuf([k,n+1,n-1,10]).filter(x=>x!==n)})})}else c.poke()})}
+const TP={1:{d:'M50 14V126',p:[[50,14]]},2:{d:'M20 42Q20 10 50 10Q82 10 80 42Q78 70 20 126H86',p:[[20,42],[86,126]]},3:{d:'M20 26Q50 0 76 26Q86 52 50 66Q88 76 80 106Q60 140 20 116',p:[[20,26],[50,66],[20,116]]},4:{d:'M60 126V14L14 90H90',p:[[60,14],[14,90],[90,90],[60,126]]},5:{d:'M76 12H28L24 60Q56 44 76 70Q88 100 62 120Q38 132 20 116',p:[[76,12],[28,12],[24,60],[80,88],[20,116]]}};
+function touchPt(c,r,b){const n=r%5+1;const q=TP[n];const W=300,H=420,k=3;const w=el('div','n2poly',null,b);w.style.width=W+'px';w.style.height=H+'px';
+  w.innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 100 140"><path d="${q.d}" fill="none" stroke="#22223B" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  const ds=q.p.map(p=>{const e=el('button','n2pt n9tp',null,w);e.style.left=p[0]*k+'px';e.style.top=p[1]*k+'px';return e});let i=0;
+  c.ask(`숫자 ${n}의 빨간 점을 하나씩 눌러 세어요`);c.arm(()=>ds.find(x=>!x.classList.contains('on')));
+  ds.forEach(e=>e.onclick=()=>{if(G.lock||e.classList.contains('on'))return;i++;e.classList.add('on');e.textContent=i;sfx.tap();say(NAT[i]);if(i===n){clearHint();c.wait(600,()=>c.win(`${n}에는 빨간 점이 ${n}개`,`${sino(n)}에는 빨간 점이 ${cnt(n)} 개 있어요`))}else c.poke()})}
+function walk10(c,r,b){const n=[4,7,2,8,5,3,9,6][r%8];const up=r%2===0;const ans=up?n+1:n-1;
+  el('div','n2big',`<b>${n}</b>보다 1 ${up?'큰':'작은'} 수`,b);const st=stripEl(b,0,10,{btn:1});const me=st.at(n);whoAt(me);
+  c.ask(`${n}보다 1 ${up?'큰':'작은'} 수를 눌러요`,`${sino(n)}보다 일 ${up?'큰':'작은'} 수를 눌러요. 토끼가 ${up?'오른쪽':'왼쪽'}으로 한 칸 가요`);
+  pickOn(c,st.cells.filter(e=>e!==me),st.at(ans),e=>{whoAt(e);sfx.pop();c.wait(500,()=>c.win(`${n}보다 1 ${up?'큰':'작은'} 수는 ${ans}`,`${sino(n)}보다 일 ${up?'큰':'작은'} 수는 ${sino(ans)}`))})}
 /* ================= 둘(새싹) 목록 ================= */
 const TABS2=[
  {id:'u1',name:'1단원',sub:'100까지의 수',note:'10씩 묶어 세고 100까지의 수를 알아요. (6수학01-01 · 02)',groups:[{name:'100까지의 수',st:'1단원',acts:[
@@ -1849,20 +1876,25 @@ const TABS=[
    {t:'숫자와 짝꿍',e:'🔢',code:'4수학01-03',run:numeral},
    {t:'디지털 숫자',e:'📟',code:'4수학01-03',run:digital},
    {t:'수와 양 잇기',e:'🔗',code:'2수학01-07 · 4수학01-03',run:numMatch},
-   {t:'0을 알아요',e:'🍪',code:'4수학01-04',run:zero}]},
+   {t:'0을 알아요',e:'🍪',code:'4수학01-04',run:zero},
+   {t:'더 큰 수는? (0~9)',e:'🆚',code:'4수학01-05',run:cmp9}]},
   {name:'모으기와 더하기',st:'3단계',acts:[
    {t:'가르기·모으기',e:'🧺',code:'2수학01-09 · 10',run:splitjoin},
    {t:'더하기',e:'➕',code:'4수학01-08',run:addsub(1,[[2,1,'+'],[3,2,'+'],[4,1,'+'],[2,3,'+'],[5,3,'+']])},
    {t:'빼기',e:'➖',code:'4수학01-09',run:addsub(1,[[5,2,'-'],[4,1,'-'],[6,3,'-'],[3,1,'-'],[7,2,'-']])}]},
   {name:'10 만나기',st:'4단계',acts:[
    {t:'10 만들기',e:'🟦',code:'6수학01-04',run:make10},
+   {t:'10과 몇 (십몇)',e:'🔟',code:'6수학01-02',run:teen},
    {t:'10씩 묶기',e:'🟩',code:'6수학01-01',run:bundle(10)},
    {t:'두 자리 수 만들기',e:'🧱',code:'6수학01-02',run:place([10,1],[20,13,24,31,42,35])},
    {t:'십의 자리 수 비교',e:'🆚',code:'6수학01-03',run:cmp10},
    {t:'50까지의 수',e:'5️⃣',code:'6수학01-02 · 03 (1-1 5단원)',run:num50}]},
   {name:'돈',st:'5단계',acts:[
    {t:'동전과 지폐 나누기',e:'🪙',code:'2수학01-11 · 4수학01-11',run:moneySort},
-   {t:'같은 지폐 짝짓기',e:'💵',code:'6수학01-09',run:billPair}]}]},
+   {t:'같은 지폐 짝짓기',e:'💵',code:'6수학01-09',run:billPair}]},
+  {name:'둘(새싹)로 가는 다리',st:'다리',acts:[
+   {t:'빨간 점 익히기',e:'🔴',code:'4수학01-01 · 03',run:touchPt},
+   {t:'수 띠 걷기 (0~10)',e:'🐰',code:'4수학01-05 · 06',run:walk10}]}]},
  {id:'mid',name:'중1~3',sub:'9수학01',note:'중학교 1~3학년군 성취기준의 가장 기초 수준(수 모형 찾기, 몇백, 구체물 조작)부터 시작해요.',groups:[
   {name:'수',st:'세 자리 수',acts:[
    {t:'100 만나기',e:'🟦',code:'9수학01-01',run:bundle(100)},
