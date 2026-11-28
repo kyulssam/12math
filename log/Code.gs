@@ -101,13 +101,18 @@ function sheet_(name) {
   return s;
 }
 function rows_(name) {
-  const v = sheet_(name).getDataRange().getValues();
+  const rng = sheet_(name).getDataRange();
+  // 학생 명단은 화면에 보이는 글자 그대로 읽어요 (2-1 이 날짜로 바뀌어도 '2-1'로 읽음)
+  const v = name === 'students' ? rng.getDisplayValues() : rng.getValues();
   const h = SH[name];
+  let lastCls = '';
   return v.slice(1).filter(function (r) { return r.join('') !== ''; }).map(function (r) {
     const o = {};
     h.forEach(function (k, i) { o[k] = r[i] instanceof Date ? r[i].toISOString() : (name === 'students' ? String(r[i]).trim() : r[i]); });
+    // 반 칸이 비어 있으면 바로 위 학생의 반으로 봐요 (같은 반을 한 번만 적은 경우)
+    if (name === 'students') { if (o['반']) lastCls = o['반']; else o['반'] = lastCls; }
     return o;
-  });
+  }).filter(function (o) { return name !== 'students' || (o['반'] && o['별명']); });
 }
 function clean_(s, n) { return String(s == null ? '' : s).replace(/[\r\n\t]/g, ' ').slice(0, n || 60); }
 
@@ -161,9 +166,10 @@ function removeStudent_(cls, alias) {
   let n = 0;
   [['students', 0, 1], ['checks', 2, 3], ['memos', 1, 2]].forEach(function (t) {
     const s = sheet_(t[0]);
-    const v = s.getDataRange().getValues();
+    const v = s.getDataRange().getDisplayValues();
+    if (t[0] === 'students') { let last = ''; for (let i = 1; i < v.length; i++) { if (String(v[i][0]).trim()) last = String(v[i][0]).trim(); else v[i][0] = last; } }
     for (let i = v.length - 1; i >= 1; i--) {
-      if (String(v[i][t[1]]) === cls && String(v[i][t[2]]) === alias) { s.deleteRow(i + 1); n++; }
+      if (String(v[i][t[1]]).trim() === cls && String(v[i][t[2]]).trim() === alias) { s.deleteRow(i + 1); n++; }
     }
   });
   return { ok: true, n: n };
