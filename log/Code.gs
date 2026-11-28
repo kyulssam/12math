@@ -76,7 +76,7 @@ function doPost(e) {
     if (a === 'add') return out_(withLock_(function () { return addCheck_(req.entry); }));
     if (!isTeacher) return out_({ ok: false, error: '선생님 비밀번호가 필요해요' });
     if (a === 'login') return out_({ ok: true });
-    if (a === 'all') return out_({ ok: true, students: rows_('students'), checks: rows_('checks'), memos: rows_('memos') });
+    if (a === 'all') return out_({ ok: true, url: ss_().getUrl() + '#gid=' + sheet_('students').getSheetId(), students: rows_('students'), checks: rows_('checks'), memos: rows_('memos') });
     if (a === 'review') return out_(withLock_(function () { return review_(req.ids, req.status, req.note); }));
     if (a === 'memo') return out_(withLock_(function () { return memo_(req.cls, req.alias, req.text); }));
     if (a === 'addStudent') return out_(withLock_(function () { return addStudent_(req.cls, req.alias); }));
@@ -105,7 +105,7 @@ function rows_(name) {
   const h = SH[name];
   return v.slice(1).filter(function (r) { return r.join('') !== ''; }).map(function (r) {
     const o = {};
-    h.forEach(function (k, i) { o[k] = r[i] instanceof Date ? r[i].toISOString() : r[i]; });
+    h.forEach(function (k, i) { o[k] = r[i] instanceof Date ? r[i].toISOString() : (name === 'students' ? String(r[i]).trim() : r[i]); });
     return o;
   });
 }

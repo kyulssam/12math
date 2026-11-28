@@ -290,6 +290,25 @@ function renderT(){document.querySelectorAll('.tabs [data-t]').forEach(b=>b.clas
   /* 관리 */
   const M=$('#t-mng');M.innerHTML='';const m1=el('div','card','<h2>학생 등록</h2><div class="warn">실명·학번 대신 별명으로 등록해 주세요. 별명에 이름 일부나 장애·외모 특징이 드러나지 않게 해 주세요.</div><br>',M);
   const r1=el('div','row','',m1);const ci=el('input','',null,r1);ci.placeholder='반 (예: 2-2 대나무반)';ci.value=SEL.cls||'';const ai=el('input','',null,r1);ai.placeholder='별명 (예: 파란 고래)';const ab=el('button','save','등록',r1);ab.onclick=async()=>{try{await api({action:'addStudent',pin:PIN,cls:ci.value.trim(),alias:ai.value.trim()});toast('등록했어요');ai.value='';tload()}catch(e){toast(e.message)}};
+  const mb=el('div','card','<h2>여러 명 한꺼번에 등록</h2><p class="note">양식을 내려받아 엑셀이나 구글 시트에서 채운 뒤 CSV로 올리거나, 한 줄에 한 명씩 <b>반, 별명</b>으로 적어요. 엑셀·구글 시트의 두 칸(반 | 별명)을 복사해 붙여 넣어도 돼요. <b>명단 구글 시트</b>의 students 탭에 반·별명을 직접 적어도 바로 등록돼요. 별명만 적으면 위 <b>반</b> 칸의 반으로 등록해요. 이미 있는 별명은 건너뛰어요.</p>',M);
+  const bt=el('textarea','',null,mb);bt.placeholder='2-2 대나무반, 파란 고래\n2-2 대나무반, 노란 별\n초록 거북';bt.style.minHeight='150px';
+  const fr=el('div','row noprint','',mb);fr.style.marginBottom='10px';
+  const tp=el('button','ghost','📥 양식 내려받기 (엑셀용 CSV)',fr);tp.onclick=()=>{const csv='\uFEFF반,별명\r\n';const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='하나둘_학생명단_양식.csv';document.body.appendChild(a);a.click();a.remove()};
+  const up=el('label','ghost','📤 명단 파일 올리기',fr);up.style.cursor='pointer';const fi=el('input','',null,up);fi.type='file';fi.accept='.csv,.txt,.tsv,text/csv,text/plain';fi.style.display='none';
+  fi.onchange=async()=>{const f=fi.files[0];if(!f)return;if(/\.xlsx?$/i.test(f.name)){toast('엑셀에서 [다른 이름으로 저장] → CSV UTF-8 로 저장해 올려 주세요');fi.value='';return}
+    let t=await f.text();if(t.includes('�')){const b=await f.arrayBuffer();try{t=new TextDecoder('euc-kr').decode(b)}catch(e){}}
+    const lines=t.replace(/^﻿/,'').split(/\r?\n/).map(l=>l.replace(/"/g,'').trim()).filter(Boolean).filter(l=>!/^반\s*[,\t]\s*별명/.test(l));
+    bt.value=lines.join('\n');bt.oninput();fi.value='';toast(`${lines.length}줄을 불러왔어요. 확인 후 [한꺼번에 등록]을 눌러요`)};
+  if(DATA.url){const gs=el('a','ghost','📊 명단 구글 시트 열기',fr);gs.href=DATA.url;gs.target='_blank';gs.rel='noopener';gs.style.textDecoration='none'}
+  const br=el('div','row','',mb);const bb=el('button','save','한꺼번에 등록',br);const bi=el('span','q','',br);
+  const parse=()=>bt.value.split(/\r?\n/).map(l=>l.trim()).filter(Boolean).map(l=>{const p=l.split(/\t|,|·|\|/).map(x=>x.trim()).filter(Boolean);return p.length>=2?{cls:p[0],alias:p.slice(1).join(' ')}:{cls:ci.value.trim(),alias:p[0]}});
+  bt.oninput=()=>{const L=parse();const noCls=L.filter(x=>!x.cls).length;bi.textContent=L.length?`${L.length}명${noCls?` (반이 없는 줄 ${noCls}개: 위 반 칸을 채워 주세요)`:''}`:''};
+  bb.onclick=async()=>{const L=parse();if(!L.length){toast('명단을 붙여 넣어 주세요');return}if(L.some(x=>!x.cls)){toast('반이 없는 줄이 있어요. 위 반 칸을 채우거나 "반, 별명"으로 적어 주세요');return}
+    const seen=new Set();let ok=0,skip=0,bad=[];bb.disabled=true;
+    for(let i=0;i<L.length;i++){const x=L[i];const k=x.cls+'|'+x.alias;bi.textContent=`등록 중 ${i+1}/${L.length}…`;
+      if(seen.has(k)||DATA.students.some(r=>r['반']===x.cls&&r['별명']===x.alias)){skip++;seen.add(k);continue}seen.add(k);
+      try{await api({action:'addStudent',pin:PIN,cls:x.cls,alias:x.alias});ok++}catch(e){if(/이미/.test(e.message))skip++;else bad.push(x.alias)}}
+    bb.disabled=false;toast(`${ok}명 등록${skip?`, ${skip}명은 이미 있어서 건너뜀`:''}${bad.length?`, ${bad.length}명 실패`:''}`);if(!bad.length)bt.value='';else bt.value=L.filter(x=>bad.includes(x.alias)).map(x=>x.cls+', '+x.alias).join('\n');tload()};
   const m2=el('div','card','<h2>등록된 학생</h2>',M);const tb2=el('table','','<tr><th>반</th><th>별명</th><th>반영 기록</th><th></th></tr>',m2);
   DATA.students.forEach(s=>{const n=DATA.checks.filter(c=>c['반']===s['반']&&c['별명']===s['별명']).length;const tr=el('tr','',`<td>${esc(s['반'])}</td><td>${esc(s['별명'])}</td><td>${n}</td><td></td>`,tb2);const d=el('button','mini no','학생과 기록 모두 삭제',tr.lastChild);d.onclick=async()=>{if(d.dataset.k!=='1'){d.dataset.k='1';d.textContent='한 번 더 누르면 삭제';return}try{const j=await api({action:'removeStudent',pin:PIN,cls:s['반'],alias:s['별명']});toast(`${j.n}줄을 지웠어요`);tload()}catch(e){toast(e.message)}}});
   const m3=el('div','card','<h2>지원인력 기기 연결</h2><p class="note">아래 주소를 <b>학생이 하나둘 수학을 하는 태블릿</b>에서 한 번 열고 홈 화면에 추가해 주세요. 하나둘 수학도 같은 GitHub 주소(kyulssam.github.io/12math)로 열어야 방금 한 놀이 결과를 읽을 수 있어요. 클로드 공유 링크로 연 하나둘 수학 결과는 읽히지 않아요.</p>',M);const link=`${location.origin}${location.pathname}?api=${encodeURIComponent(CFG.api||'')}&code=${encodeURIComponent(CFG.code||'')}`;const li=el('input','',null,m3);li.value=link;li.style.width='100%';li.readOnly=true;const cb=el('button','ghost','주소 복사',m3);cb.onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(link);toast('복사했어요')}}
