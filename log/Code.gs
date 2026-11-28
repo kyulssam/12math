@@ -8,27 +8,56 @@
  * 3) [배포] → [새 배포] → 유형: 웹 앱, 실행 사용자: 나, 액세스 권한: 모든 사용자 → 배포 주소를 복사하세요.
  *
  * 학생은 실명 대신 별명으로만 등록하세요. 이 시트는 선생님 학교 계정에만 저장돼요.
+ * 하나둘 수학 앱은 결과를 태블릿에만 남기고, 같은 태블릿에서 이 기록장을 열어 학생을 고를 때만 함께 보내요.
+ * 예전 버전을 쓰던 시트라면 코드를 바꾼 뒤 setup 을 한 번 더 실행하고, [배포 관리]에서 새 버전으로 배포하세요.
  */
-const TEACHER_PIN = '1234';
-const INPUT_CODE = 'hanadul';
+const TEACHER_PIN = '여기에_교사_비밀번호';
+const INPUT_CODE = '여기에_입력_코드';
 
 const SH = {
   students: ['반', '별명', '등록일'],
-  checks: ['ID', '시각', '반', '별명', '단계', '영역', '탭', '놀이', '수준', '점수', '끝까지', '상태', '확인일', '교사 메모'],
+  checks: ['ID', '시각', '반', '별명', '단계', '영역', '탭', '놀이', '수준', '점수', '끝까지', '상태', '확인일', '교사 메모',
+           '앱 문항', '앱 혼자 정답', '앱 도움 문항', '앱 틀린 횟수', '앱 걸린 시간(초)', '앱 도움 방식', '앱 기록 시각', '성취기준',
+           '놀이 번호', '앱 정답 안내(관찰)'],
   memos: ['시각', '반', '별명', '메모']
 };
 
+/**
+ * 기록을 저장할 스프레드시트를 찾아요.
+ * - 스프레드시트의 [확장 프로그램] → [Apps Script]로 만든 경우: 그 스프레드시트를 써요.
+ * - script.google.com 에서 따로 만든 경우: setup 이 '하나둘 기록장 데이터' 스프레드시트를 새로 만들어 기억해요.
+ */
+function ss_() {
+  const props = PropertiesService.getScriptProperties();
+  const id = props.getProperty('SHEET_ID');
+  if (id) return SpreadsheetApp.openById(id);
+  const active = SpreadsheetApp.getActive();
+  if (active) return active;
+  throw new Error('setup 을 먼저 실행해 주세요');
+}
+
 function setup() {
-  const ss = SpreadsheetApp.getActive();
+  const props = PropertiesService.getScriptProperties();
+  let ss = null;
+  if (props.getProperty('SHEET_ID')) ss = SpreadsheetApp.openById(props.getProperty('SHEET_ID'));
+  if (!ss) ss = SpreadsheetApp.getActive();
+  if (!ss) {
+    ss = SpreadsheetApp.create('하나둘 기록장 데이터');
+    props.setProperty('SHEET_ID', ss.getId());
+  }
   Object.keys(SH).forEach(function (name) {
     let s = ss.getSheetByName(name);
     if (!s) s = ss.insertSheet(name);
-    if (s.getLastRow() === 0) {
-      s.appendRow(SH[name]);
+    // 처음이면 머리줄을 만들고, 예전 시트면 새로 생긴 열 이름을 덧붙여요 (기존 기록은 그대로)
+    if (s.getLastRow() === 0 || s.getLastColumn() < SH[name].length) {
+      s.getRange(1, 1, 1, SH[name].length).setValues([SH[name]]);
       s.setFrozenRows(1);
       s.getRange(1, 1, 1, SH[name].length).setFontWeight('bold').setBackground('#FFF3C4');
     }
   });
+  const blank = ss.getSheetByName('Sheet1') || ss.getSheetByName('시트1');
+  if (blank && ss.getSheets().length > 1 && blank.getLastRow() === 0) ss.deleteSheet(blank);
+  Logger.log('기록이 저장되는 스프레드시트: ' + ss.getUrl());
 }
 
 function doGet() {
@@ -67,7 +96,7 @@ function withLock_(fn) {
   try { return fn(); } finally { lock.releaseLock(); }
 }
 function sheet_(name) {
-  const s = SpreadsheetApp.getActive().getSheetByName(name);
+  const s = ss_().getSheetByName(name);
   if (!s) throw new Error('setup 을 먼저 실행해 주세요');
   return s;
 }
@@ -84,10 +113,21 @@ function clean_(s, n) { return String(s == null ? '' : s).replace(/[\r\n\t]/g, '
 
 function addCheck_(x) {
   if (!x) throw new Error('기록이 비었어요');
-  const score = Number(x.score);
-  if (!(score >= 1 && score <= 5)) throw new Error('점수는 1~5');
+  const r = x.app || null;
+  const SPECIAL = ['확인 못함', '수행 못함'];
+  const score = SPECIAL.indexOf(x.score) >= 0 ? x.score : Number(x.score || 0);
+  if (!(score >= 1 && score <= 5) && SPECIAL.indexOf(score) < 0 && !(score === 0 && r)) throw new Error('도움 단계를 골라 주세요');
+  const DONE = ['O', 'X', '시작 못함', '확인 못함'];
+  const done = DONE.indexOf(x.done) >= 0 ? x.done : (x.done === true ? 'O' : 'X');
+  const AH = ['안내 없음', '다시 듣기', '반짝임·손가락', '그 밖의 안내', '확인 못함'];
+  const ah = AH.indexOf(x.apphelp) >= 0 ? x.apphelp : '';
+  const aid = /^[12]-\d{3}$/.test(String(x.aid || '')) ? x.aid : '';
+  const ok = rows_('students').some(function (s) { return s['반'] === clean_(x.cls) && s['별명'] === clean_(x.alias); });
+  if (!ok) throw new Error('등록되지 않은 학생이에요');
+  const n = function (v) { v = Number(v); return isFinite(v) && v >= 0 ? Math.min(v, 9999) : ''; };
   const id = 'c' + Utilities.getUuid().slice(0, 8);
-  sheet_('checks').appendRow([id, new Date(), clean_(x.cls), clean_(x.alias), clean_(x.stage, 10), clean_(x.dom, 20), clean_(x.tab, 30), clean_(x.act, 40), clean_(x.lv, 4), score, x.done ? 'O' : 'X', '대기', '', '']);
+  const app = r ? [n(r.n), n(r.indep), n(r.helped), n(r.miss), n(r.sec), clean_(r.prompt, 10), r.t ? new Date(Number(r.t)) : '', clean_(r.code, 40)] : ['', '', '', '', '', '', '', clean_(x.code, 40)];
+  sheet_('checks').appendRow([id, new Date(), clean_(x.cls), clean_(x.alias), clean_(x.stage, 10), clean_(x.dom, 20), clean_(x.tab, 30), clean_(x.act, 40), clean_(x.lv, 4), score || '', done, '대기', '', ''].concat(app, [aid, ah]));
   return { ok: true, id: id };
 }
 function review_(ids, status, note) {

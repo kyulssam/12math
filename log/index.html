@@ -51,9 +51,39 @@ td{padding:8px;border-bottom:2px solid var(--line);vertical-align:top}
 .mini{font-size:15px;padding:6px 12px;border-radius:12px;border:3px solid var(--line);background:#fff}
 .mini.ok{border-color:var(--green);color:var(--green)}.mini.no{border-color:var(--red);color:var(--red)}
 .q{color:var(--mut);font-size:15px}
+.gbtn{background:var(--yel);border-color:var(--yel);font-size:19px}
+#guide{position:fixed;inset:0;background:var(--sun);z-index:20;overflow:auto}
+#guide .gh{position:sticky;top:0;background:#fff;display:flex;align-items:center;gap:10px;padding:12px 18px;box-shadow:0 4px 0 var(--line);flex-wrap:wrap}
+#guide .gh h2{margin:0;font-weight:400;font-size:28px;flex:1}
+#guide .gt{display:flex;gap:8px;flex-wrap:wrap}
+#guide .gt button{border:3px solid var(--line);background:#fff;border-radius:999px;padding:8px 18px;font-size:20px}
+#guide .gt button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.gp{max-width:980px;margin:0 auto;padding:20px;font-size:24px;line-height:1.55}
+.gp h3{font-weight:400;font-size:30px;margin:6px 0 14px}
+.gcard{background:#fff;border-radius:24px;padding:18px 22px;margin-bottom:16px;box-shadow:0 6px 0 var(--line);display:grid;grid-template-columns:72px 1fr;gap:16px;align-items:start}
+.gcard .gi{font-size:52px;line-height:1;text-align:center}
+.gcard b{font-weight:400;color:var(--blue)}
+.gcard p{margin:4px 0}
+.gstep{display:inline-grid;place-items:center;width:46px;height:46px;border-radius:50%;background:var(--ink);color:#fff;font-size:24px}
+.ladder{display:grid;gap:10px}
+.lad{display:grid;grid-template-columns:70px 1fr;gap:14px;align-items:center;background:#fff;border-radius:20px;padding:12px 16px;box-shadow:0 5px 0 var(--line)}
+.lad b{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:34px;font-weight:400}
+.lad span{font-size:23px}.lad small{display:block;font-size:18px;color:var(--mut)}
+.do,.dont{border-radius:18px;padding:14px 18px;margin-bottom:12px}
+.do{background:#E3F6D5}.dont{background:#FFE3DC}
+.gp ul{margin:6px 0;padding-left:26px}
+.recent{display:grid;gap:10px}
+.rbtn{display:grid;grid-template-columns:1fr auto;gap:6px 14px;text-align:left;background:#fff;border:3px solid var(--line);border-radius:18px;padding:12px 16px}
+.rbtn.on{border-color:var(--blue);background:#EEF3FF}
+.rbtn .rt{font-size:21px}.rbtn .rm{font-size:15px;color:var(--mut)}
+.rbar{display:flex;gap:4px;align-items:center;font-size:16px}
+.rbar i{display:block;width:22px;height:22px;border-radius:6px}
+.i1{background:var(--green)}.i2{background:var(--yel)}.i3{background:#ddd}
+.appsum{font-size:15px;color:var(--mut)}
+@media print{#guide{position:static}#guide .gh{display:none}.gp{font-size:16px}.gcard{grid-template-columns:44px 1fr}.gcard .gi{font-size:30px}}
 @media print{header,.tabs,.noprint{display:none!important}body{background:#fff}.card{box-shadow:none;border:1px solid #ccc}}
 </style></head><body>
-<header><h1>📝 하나둘 기록장</h1><span class="who" id="who">지원인력 입력</span><button class="hb" id="modeBtn">선생님</button></header>
+<header><h1>📝 하나둘 기록장</h1><span class="who" id="who">지원인력 입력</span><button class="hb gbtn" id="guideBtn">📖 안내문</button><button class="hb" id="modeBtn">선생님</button></header>
 <main>
 
 <!-- 설정 -->
@@ -71,17 +101,23 @@ td{padding:8px;border-bottom:2px solid var(--line);vertical-align:top}
  <div class="card"><h2><span class="num">1</span>학생</h2>
   <div class="chips" id="clsChips"></div><div style="height:10px"></div><div class="chips" id="stuChips"></div>
  </div>
- <div class="card"><h2><span class="num">2</span>한 놀이</h2>
+ <div class="card" id="recCard"><h2><span class="num">2</span>방금 한 놀이 <span class="q">이 태블릿에서 한 놀이예요. 눌러서 고르세요 · <i class="rbar" style="display:inline-flex"><i class="i1"></i></i> 혼자 <i class="rbar" style="display:inline-flex"><i class="i2"></i></i> 앱 도움 <i class="rbar" style="display:inline-flex"><i class="i3"></i></i> 틀린 뒤 스스로</span></h2><div class="recent" id="recList"></div></div>
+ <div class="card"><h2><span class="num" id="manNum">2</span><span id="manTitle">한 놀이</span></h2>
+  <div class="row" style="margin-bottom:12px"><input id="findIn" placeholder="놀이 번호 또는 이름 (예: 2-10, 악어)" style="flex:1;min-width:240px" autocomplete="off" enterkeyhint="search"><button class="ghost" id="findBtn">찾기</button></div>
+  <div class="chips" id="findRes" style="margin-bottom:10px"></div>
+  <p class="q" style="margin:0 0 8px">번호는 하나둘 수학 놀이 카드 오른쪽 위에 있어요. 모르면 아래에서 차례로 골라요.</p>
   <div class="chips" id="stChips"></div><div style="height:10px"></div>
   <div class="chips" id="domChips"></div><div style="height:10px"></div>
   <div class="chips" id="tabChips"></div><div style="height:10px"></div>
   <div class="chips" id="actChips"></div><div style="height:12px"></div>
   <div class="row"><span>수준</span><div class="chips" id="lvChips"></div></div>
  </div>
- <div class="card"><h2><span class="num">3</span>어떤 도움으로 했나요?</h2>
-  <div class="score" id="scoreBox"></div><div style="height:12px"></div>
+ <div class="card"><h2><span class="num" id="scNum">3</span>어떤 도움으로 했나요? <button class="mini" id="gHelp">도움 5단계 보기</button></h2>
+  <div class="score" id="scoreBox"></div><div style="height:10px"></div>
+  <div class="chips" id="score2"></div><div style="height:12px"></div>
   <div class="row"><span>놀이를</span><div class="chips" id="doneChips"></div></div>
  </div>
+ <div class="card" id="ahCard"><h2><span class="num" id="ahNum">4</span>앱의 정답 안내 <span class="q">앱이 정답을 알려 주었는지 봐요 (방금 한 놀이를 고르면 앱이 자동으로 세요)</span></h2><div class="chips" id="ahChips"></div></div>
  <div class="row"><button class="save" id="saveBtn" disabled>저장하기</button><span class="q" id="queueInfo"></span></div>
 </section>
 
@@ -89,18 +125,59 @@ td{padding:8px;border-bottom:2px solid var(--line);vertical-align:top}
 <section id="teacher" class="hide">
  <div id="pinBox" class="card"><h2>선생님 비밀번호</h2><div class="row"><input id="pinIn" type="password" inputmode="numeric" placeholder="비밀번호"><button class="save" id="pinBtn">들어가기</button></div><p class="note" id="pinMsg"></p></div>
  <div id="tWrap" class="hide">
-  <div class="tabs"><button data-t="pend" class="on">확인 대기 <span id="pendN"></span></button><button data-t="stu">학생별 정리</button><button data-t="mng">학생 관리</button><button id="reload">새로고침</button></div>
+  <div class="tabs"><button data-t="pend" class="on">확인 대기 <span id="pendN"></span></button><button data-t="stu">학생별 정리</button><button data-t="mng">학생 관리</button><button id="reload">새로고침</button><button id="csvBtn">CSV 내보내기</button></div>
   <div id="t-pend"></div>
   <div id="t-stu" class="hide"></div>
   <div id="t-mng" class="hide"></div>
  </div>
 </section>
 </main>
+<section id="guide" class="hide">
+ <div class="gh"><h2>📖 지원인력 안내문</h2><div class="gt" id="gTabs"><button data-g="0" class="on">한눈에</button><button data-g="1">도움 5단계</button><button data-g="2">기록 순서</button><button data-g="3">이럴 땐</button></div><button class="hb" onclick="print()">인쇄</button><button class="hb gbtn" id="guideClose">닫기</button></div>
+ <div class="gp" data-p="0">
+  <h3>지원인력 선생님, 고맙습니다 🙏</h3>
+  <div class="gcard"><div class="gi">👀</div><div><p><b>본 것만 체크해요.</b></p><p>“잘했다·못했다”를 평가하지 않아요. 학생이 <b>어떤 도움으로</b> 했는지만 골라요. 평가와 목표 조정은 특수교사가 해요.</p></div></div>
+  <div class="gcard"><div class="gi">⏳</div><div><p><b>먼저 5초 기다려요.</b></p><p>학생이 스스로 할 시간을 주고, 그래도 어려우면 <b>가장 약한 도움부터</b> 차례로 줘요. (말 → 가리키기 → 손 살짝 → 손 잡고)</p></div></div>
+  <div class="gcard"><div class="gi">📱</div><div><p><b>같은 태블릿에서 기록해요.</b></p><p>학생이 하나둘 수학을 끝내면, 그 태블릿에서 기록장을 열어요. 방금 한 놀이가 목록에 떠요. 고르기만 하면 놀이 이름과 앱 결과(혼자 맞힌 문항 수 등)가 함께 가요.</p></div></div>
+  <div class="gcard"><div class="gi">🙈</div><div><p><b>별명만 써요.</b></p><p>학생 실명, 사진, 건강 이야기는 기록장에 쓰지 않아요. 기록장에는 메모 칸이 없어요.</p></div></div>
+ </div>
+ <div class="gp hide" data-p="1">
+  <h3>도움 5단계 — 가장 많이 준 도움을 골라요</h3>
+  <div class="ladder">
+   <div class="lad"><b class="s5">5</b><span>도움 없이 혼자 했어요<small>기다려 주기만 했어요. 앱의 반짝임·손가락은 도움으로 치지 않아요(앱이 따로 세요).</small></span></div>
+   <div class="lad"><b class="s4">4</b><span>말로 한 번 알려 주었어요<small>“다시 들어 볼까?”, “빨간 것은 어디 있지?”처럼 말로만 도왔어요.</small></span></div>
+   <div class="lad"><b class="s3">3</b><span>손가락이나 몸짓으로 알려 주었어요<small>정답 쪽을 가리키거나 고개·눈짓으로 알려 주었어요.</small></span></div>
+   <div class="lad"><b class="s2">2</b><span>손·팔을 살짝 잡아 이끌었어요<small>팔꿈치나 손목을 살짝 밀어 방향만 잡아 주었어요.</small></span></div>
+   <div class="lad"><b class="s1">1</b><span>손을 잡고 함께 눌렀어요<small>학생 손을 잡고 같이 눌렀어요.</small></span></div>
+  </div>
+  <p class="note" style="font-size:20px">문제마다 도움이 달랐다면 <b>가장 많이 준 도움</b>(숫자가 작은 쪽)을 골라요. 숫자는 도움의 종류를 나타내는 표시이고 성적이 아니에요.<br>앱이 정답을 반짝이거나 손가락으로 가리킨 것은 사람의 도움이 아니라 <b>앱의 정답 안내</b>로 따로 체크해요. 기기 조작만 도와준 것(화면 켜기 등)은 수학 도움으로 치지 않아요.</p>
+ </div>
+ <div class="gp hide" data-p="2">
+  <h3>기록 순서</h3>
+  <div class="gcard"><div class="gi"><span class="gstep">1</span></div><div><p>학생이 놀이를 끝내면 끝 화면의 <b>📝 지원인력 기록장</b>을 누르거나, 홈 화면의 기록장 바로가기를 열어요.</p></div></div>
+  <div class="gcard"><div class="gi"><span class="gstep">2</span></div><div><p><b>반</b>과 <b>별명</b>을 눌러 학생을 골라요.</p></div></div>
+  <div class="gcard"><div class="gi"><span class="gstep">3</span></div><div><p><b>방금 한 놀이</b> 목록에서 그 놀이를 눌러요. 목록에 없으면 <b>놀이 번호</b>(예: 2-10)를 입력해 찾아요. 번호는 하나둘 수학 놀이 카드 오른쪽 위에 있어요.</p></div></div>
+  <div class="gcard"><div class="gi"><span class="gstep">4</span></div><div><p><b>도움 5단계</b> 중 하나를 고르고, 끝까지 했는지 골라요. 보지 못했으면 <b>확인 못했어요</b>, 반응이 없었으면 <b>수행하지 못했어요</b>를 골라요. 옆에 없었다면 <b>체크 안 함</b>을 골라 앱 결과만 보내요. 놀이를 직접 골랐다면 <b>앱의 정답 안내</b>도 골라요.</p></div></div>
+  <div class="gcard"><div class="gi"><span class="gstep">5</span></div><div><p><b>저장하기</b>를 눌러요. 인터넷이 안 되면 태블릿에 모아 두었다가 연결되면 자동으로 보내요.</p></div></div>
+ </div>
+ <div class="gp hide" data-p="3">
+  <h3>이럴 땐 이렇게</h3>
+  <div class="do"><b>✔ 학생이 힘들어하면</b> 놀이를 멈추고 쉬어요. 중간에 멈춘 것도 기록해요(“중간에 멈췄어요”).</div>
+  <div class="do"><b>✔ 방금 한 놀이가 안 보이면</b> 학생이 다른 태블릿을 썼거나, 앱 설정에서 기록을 끈 경우예요. 아래에서 직접 골라 체크해요.</div>
+  <div class="do"><b>✔ 다른 학생 것을 잘못 보냈으면</b> 담임(특수교사)에게 말씀해 주세요. 선생님이 확인 단계에서 보류해요.</div>
+  <div class="dont"><b>✘ 대신 눌러 주고 5점을 고르지 않아요.</b> 손을 잡고 했다면 1점이 정확한 기록이에요. 낮은 점수도 다음 목표를 정하는 데 꼭 필요해요.</div>
+  <div class="dont"><b>✘ 학생 이름·사진·건강 정보는 쓰지 않아요.</b></div>
+ </div>
+</section>
 <div class="toast" id="toast"></div>
 <script>
-const ACTS=[{"s":"하나","d":"수와 연산","t":"준비하기","a":[["숨은 물건 찾기","2수학01-01"],["똑같은 것 찾기","2수학01-02"],["있다·없다","2수학01-06"],["많다·적다","2수학01-03 · 4수학01-02"],["하나씩 짝짓기","2수학01-04"],["차례대로 놓기","2수학01-05 · 4수학01-06"],["다섯까지 세기","2수학01-07"],["열까지 세기","4수학01-01"],["숫자와 짝꿍","4수학01-03"],["디지털 숫자","4수학01-03"],["수와 양 잇기","2수학01-07 · 4수학01-03"],["0을 알아요","4수학01-04"],["더 큰 수는? (0~9)","4수학01-05"],["가르기·모으기","2수학01-09 · 10"],["더하기","4수학01-08"],["빼기","4수학01-09"],["그림을 식으로","4수학01-08 · 09"],["0이 있는 계산","4수학01-10"],["10 만들기","6수학01-04"],["10에서 빼기","6수학01-05"],["10과 몇 (십몇)","6수학01-02"],["10씩 묶기","6수학01-01"],["두 자리 수 만들기","6수학01-02"],["십의 자리 수 비교","6수학01-03"],["50까지의 수","6수학01-02 · 03 (1-1 5단원)"],["몇십 더하기·빼기","6수학01-06 · 07"],["동전과 지폐 나누기","2수학01-11 · 4수학01-11"],["같은 지폐 짝짓기","6수학01-09"],["동전 크기 비교","4수학01-11"],["돈 바꾸기","6수학01-10"],["빨간 점 익히기","4수학01-01 · 03"],["수 띠 걷기 (0~10)","4수학01-05 · 06"]]},{"s":"하나","d":"수와 연산","t":"중1~3","a":[["100 만나기","9수학01-01"],["세 자리 수 만들기","9수학01-02"],["수 배열표 채우기","9수학01-02 · 03 · 12수학01-01"],["같은 수 모형 찾기","9수학01-03"],["몇백 더하기·빼기","9수학01-04 ~ 06"],["10을 넘는 더하기","9수학01-07"],["묶어 세기","9수학01-08"],["같은 수 여러 번 더하기","9수학01-08"],["곱셈구구","9수학01-09 · 10"],["지폐 고르기","9수학01-11"],["지갑에 넣기","9수학01-11 · 12수학01-15"],["가게 놀이","6수학01-11 · 9수학01-14"],["오만 원 바꾸기","9수학01-12"]]},{"s":"하나","d":"수와 연산","t":"고1~3","a":[["1000 만나기","12수학01-01"],["네 자리 수 만들기","12수학01-02"],["같은 수 모형 찾기","12수학01-03"],["엘리베이터 숫자","12수학01-04 · 05"],["여러 가지 수","12수학01-05 · 06"],["몇천 더하기·빼기","12수학01-07 ~ 09"],["10을 넘는 빼기","12수학01-10"],["똑같이 나누기","12수학01-11 ~ 13"],["묶어서 나누기","12수학01-11 · 12"],["용돈과 저금","12수학01-15"]]},{"s":"하나","d":"도형","t":"준비하기","a":[["입체 모양 모으기","4수학02-01 ~ 03"],["평면 모양 찾기","6수학02-01 ~ 03"],["점선 따라 그리기","6수학02-04"],["위·아래·옆","2수학02-05 · 6수학02-06"],["왼쪽·오른쪽, 가깝다·멀다","6수학02-06 · 07"]]},{"s":"하나","d":"도형","t":"중1~3","a":[["도형 나누기","9수학02-01 · 02"],["점 이어 도형 그리기","9수학02-04"],["모양자로 본뜨기","9수학02-04"],["쌓기나무 세기","9수학02-08"],["보고 똑같이 쌓기","9수학02-07"]]},{"s":"하나","d":"도형","t":"고1~3","a":[["모양 채우기","12수학02-01 · 02"],["상자 정리하기","12수학02-03 · 04"]]},{"s":"하나","d":"측정","t":"준비하기","a":[["길이·크기 비교","2수학03-02 · 4수학03-01"],["시소로 무게 비교","2수학03-03 · 4수학03-02"],["들어 보기","2수학03-01 · 03"],["낮과 밤","2수학03-04"],["하루 순서","4수학03-03 · 04"],["몇 시 맞추기","6수학03-03"],["달력 날짜 채우기","4수학01-01 · 9수학03-04"],["요일 알기","6수학03-04"],["자로 cm 재기","6수학03-01"],["물의 양 (들이)","6수학03-02"]]},{"s":"하나","d":"측정","t":"중1~3","a":[["1m 알기","9수학03-01"],["저울로 kg 재기","9수학03-02"],["저울 숫자 살펴보기","9수학03-02"],["그림과 무게 숫자 잇기","9수학03-02"],["키 재기","9수학03-01"],["긴바늘로 몇 분","9수학03-03"],["60분은 1시간","9수학03-03"],["달력에서 날짜 찾기","9수학03-04"],["달력 살펴보기","9수학03-04"]]},{"s":"하나","d":"측정","t":"고1~3","a":[["측정 도구 고르기","12수학03-01 ~ 03"],["하루 계획표","12수학03-05 · 06"],["어림하기","12수학03-04"]]},{"s":"하나","d":"규칙성","t":"준비하기","a":[["리듬 따라 하기","2수학04-01 · 02"],["똑같이 놓기","4수학04-01"],["다음에 올 것","4수학04-02 · 03 · 6수학04-01"],["규칙대로 놓기","6수학04-02"],["무늬 꾸미기","6수학04-03 · 04"]]},{"s":"하나","d":"규칙성","t":"중1~3","a":[["짝꿍 찾기","09수학04-01"],["대응표 채우기","09수학04-02 · 03"],["커지는 수의 규칙","6수학04-01 · 02"]]},{"s":"하나","d":"규칙성","t":"고1~3","a":[["수의 규칙","12수학04-01"],["신호등·요일 규칙","12수학04-02 · 03"]]},{"s":"하나","d":"자료와 가능성","t":"준비하기","a":[["색깔·모양으로 나누기","4수학05-02 · 6수학05-02"],["무엇으로 나눴을까?","4수학05-01 · 6수학05-01"]]},{"s":"하나","d":"자료와 가능성","t":"중1~3","a":[["그림그래프 만들기","9수학05-02"],["그림그래프 보고 찾기","9수학05-03"],["나누고 그래프 꾸미기","9수학05-01 · 02 · 03"],["그래프 판 살펴보기","9수학05-03"],["나올까? 안 나올까?","9수학05-04"],["두 가지를 보고 찾기","9수학05-01"]]},{"s":"하나","d":"자료와 가능성","t":"고1~3","a":[["진열대에서 찾기","12수학05-02"],["생활 그래프 읽기","12수학05-03 · 04"],["일어날까? 안 일어날까?","12수학05-05"]]},{"s":"둘","d":"수와 연산","t":"1단원 100까지의 수","a":[["묶음 가게","6수학01-01 · 02"],["수 배열표 빈칸","6수학01-02"],["뛰어 세기 개구리","6수학01-01"]]},{"s":"둘","d":"수와 연산","t":"2단원 수의 순서","a":[["수 띠 걷기","6수학01-03"],["앞·뒤 수 찾기","6수학01-03"],["거꾸로 기차","6수학01-03"],["10 큰 수·10 작은 수","6수학01-01 · 03"]]},{"s":"둘","d":"수와 연산","t":"3단원 크기 비교","a":[["더 큰 수 고르기","6수학01-03"],["수직선 비교","6수학01-03"],["악어 부등호","6수학01-03"],["맞아요·틀려요","6수학01-03"],["크기 순서대로","6수학01-03"],["생활 속 비교","6수학01-03 · 9수학01-03"]]},{"s":"둘","d":"수와 연산","t":"4단원 이어 세기","a":[["빨간 점 덧셈","4수학01-08 · 6수학01-04"],["빨간 점 뺄셈","4수학01-09 · 6수학01-05"],["커질까 작아질까","4수학01-08 · 09"],["수직선 뛰기","4수학01-08 · 09"]]},{"s":"둘","d":"수와 연산","t":"5단원 10 이용","a":[["10 만들기","6수학01-04 · 05"],["10 건너기","9수학01-07 · 12수학01-10"]]},{"s":"둘","d":"수와 연산","t":"6단원 두 자리 계산","a":[["자리 집 세로셈","6수학01-06 · 07"],["동전 가게","4수학01-11 · 12"]]},{"s":"둘","d":"수와 연산","t":"7단원 세 자리·생활","a":[["화폐 읽기","4수학01-11 · 6수학01-09"],["세 자리 부등호","9수학01-03"],["지폐로 값 치르기","6수학01-11 · 12수학01-14"]]},{"s":"둘","d":"도형","t":"새싹 9수학02","a":[["꼭짓점 세기","9수학02-03"],["변 세기","9수학02-03"],["같은 모양 모두 찾기","9수학02-02"],["점선 따라 그리기","9수학02-04"],["모양자로 본뜨기","9수학02-04"]]},{"s":"둘","d":"측정","t":"새싹 9수학03","a":[["몇 시 몇 분","6수학03-03 · 9수학03-03"],["자로 cm 재기","6수학03-01"],["무게 비교 부등호","9수학03-02"]]},{"s":"둘","d":"규칙성","t":"새싹 6수학04","a":[["수 배열표 규칙","6수학04-01"],["규칙 이어 놓기","6수학04-02"]]},{"s":"둘","d":"자료와 가능성","t":"새싹 9수학05","a":[["세어서 표 만들기","9수학05-02"],["막대그래프 읽기","9수학05-03"],["그림그래프 보고 찾기","9수학05-03"]]}];
+const ACTS=[{"s": "하나", "d": "수와 연산", "t": "준비하기 초등 기초", "a": [["숨은 물건 찾기", "2수학01-01", "1-001"], ["똑같은 것 찾기", "2수학01-02", "1-002"], ["있다·없다", "2수학01-06", "1-003"], ["많다·적다", "2수학01-03 · 4수학01-02", "1-004"], ["같은 개수일까? (펼쳐 놓아도)", "4수학01-02", "1-111"], ["하나씩 짝짓기", "2수학01-04", "1-005"], ["차례대로 놓기", "2수학01-05 · 4수학01-06", "1-006"], ["다섯까지 세기", "2수학01-07", "1-007"], ["한눈에 몇 개?", "2수학01-07 · 4수학01-01", "1-112"], ["열까지 세기", "4수학01-01", "1-008"], ["모두 몇 개일까?", "4수학01-01", "1-113"], ["숫자와 짝꿍", "4수학01-03", "1-009"], ["디지털 숫자", "4수학01-03", "1-010"], ["수와 양 잇기", "2수학01-07 · 4수학01-03", "1-011"], ["숫자만큼 담기", "4수학01-01 · 03", "1-114"], ["0을 알아요", "4수학01-04", "1-012"], ["더 큰 수는? (0~9)", "4수학01-05", "1-013"], ["같아요? 달라요?", "4수학01-05", "1-115"], ["하나 더·하나 덜", "4수학01-05 · 08 · 09", "1-116"], ["가르기·모으기", "2수학01-09 · 10", "1-014"], ["더하기", "4수학01-08", "1-015"], ["빼기", "4수학01-09", "1-016"], ["그림을 식으로", "4수학01-08 · 09", "1-017"], ["0이 있는 계산", "4수학01-10", "1-018"], ["5칸·10칸 틀 채우기", "4수학01-01 · 6수학01-04", "1-117"], ["10 만들기", "6수학01-04", "1-019"], ["10에서 빼기", "6수학01-05", "1-020"], ["10과 몇 (십몇)", "6수학01-02", "1-021"], ["10씩 묶기", "6수학01-01", "1-022"], ["10 묶음 풀기", "6수학01-02", "1-118"], ["두 자리 수 만들기", "6수학01-02", "1-023"], ["십의 자리 수 비교", "6수학01-03", "1-024"], ["50까지의 수", "6수학01-02 · 03 (1-1 5단원)", "1-025"], ["몇십 더하기·빼기", "6수학01-06 · 07", "1-026"], ["동전과 지폐 나누기", "2수학01-11 · 4수학01-11", "1-027"], ["같은 지폐 짝짓기", "6수학01-09", "1-028"], ["동전 크기 비교", "4수학01-11", "1-029"], ["돈 바꾸기", "6수학01-10", "1-030"], ["빨간 점 익히기", "4수학01-01 · 03", "1-031"], ["수 띠 걷기 (0~10)", "4수학01-05 · 06", "1-032"], ["수직선 빈칸", "4수학01-06 · 6수학01-03", "1-119"], ["5보다 클까? 작을까?", "4수학01-05", "1-120"]]}, {"s": "하나", "d": "수와 연산", "t": "중1~3 9수학01", "a": [["100 만나기", "9수학01-01", "1-033"], ["세 자리 수 만들기", "9수학01-02", "1-034"], ["수 배열표 채우기", "9수학01-02 · 03 · 12수학01-01", "1-035"], ["같은 수 모형 찾기", "9수학01-03", "1-036"], ["몇백 더하기·빼기", "9수학01-04 ~ 06", "1-037"], ["10을 넘는 더하기", "9수학01-07", "1-038"], ["묶어 세기", "9수학01-08", "1-039"], ["같은 수 여러 번 더하기", "9수학01-08", "1-040"], ["곱셈구구", "9수학01-09 · 10", "1-041"], ["지폐 고르기", "9수학01-11", "1-042"], ["지갑에 넣기", "9수학01-11 · 12수학01-15", "1-043"], ["가게 놀이", "6수학01-11 · 9수학01-14", "1-044"], ["오만 원 바꾸기", "9수학01-12", "1-045"]]}, {"s": "하나", "d": "수와 연산", "t": "고1~3 12수학01", "a": [["1000 만나기", "12수학01-01", "1-046"], ["네 자리 수 만들기", "12수학01-02", "1-047"], ["같은 수 모형 찾기", "12수학01-03", "1-048"], ["엘리베이터 숫자", "12수학01-04 · 05", "1-049"], ["여러 가지 수", "12수학01-05 · 06", "1-050"], ["몇천 더하기·빼기", "12수학01-07 ~ 09", "1-051"], ["10을 넘는 빼기", "12수학01-10", "1-052"], ["똑같이 나누기 (나누어 주기)", "12수학01-11 ~ 13", "1-053"], ["묶어서 나누기 (몇 묶음?)", "12수학01-11 · 12", "1-054"], ["용돈과 저금", "12수학01-15", "1-055"]]}, {"s": "하나", "d": "도형", "t": "준비하기 초등 기초", "a": [["입체 모양 모으기", "4수학02-01 ~ 03", "1-056"], ["평면 모양 찾기", "6수학02-01 ~ 03", "1-057"], ["점선 따라 그리기", "6수학02-04", "1-058"], ["위·아래·옆", "2수학02-05 · 6수학02-06", "1-059"], ["왼쪽·오른쪽, 가깝다·멀다", "6수학02-06 · 07", "1-060"]]}, {"s": "하나", "d": "도형", "t": "중1~3 9수학02", "a": [["도형 나누기", "9수학02-01 · 02", "1-061"], ["점 이어 도형 그리기", "9수학02-04", "1-062"], ["모양자로 본뜨기", "9수학02-04", "1-063"], ["쌓기나무 세기", "9수학02-08", "1-064"], ["보고 똑같이 쌓기", "9수학02-07", "1-065"]]}, {"s": "하나", "d": "도형", "t": "고1~3 12수학02", "a": [["모양 채우기", "12수학02-01 · 02", "1-066"], ["상자 정리하기", "12수학02-03 · 04", "1-067"]]}, {"s": "하나", "d": "측정", "t": "준비하기 초등 기초", "a": [["길이·크기 비교", "2수학03-02 · 4수학03-01", "1-068"], ["시소로 무게 비교", "2수학03-03 · 4수학03-02", "1-069"], ["들어 보기", "2수학03-01 · 03", "1-070"], ["낮과 밤", "2수학03-04", "1-071"], ["하루 순서", "4수학03-03 · 04", "1-072"], ["몇 시 맞추기", "6수학03-03", "1-073"], ["달력 날짜 채우기", "4수학01-01 · 9수학03-04", "1-074"], ["요일 알기", "6수학03-04", "1-075"], ["자로 cm 재기", "6수학03-01", "1-076"], ["물의 양 (들이)", "6수학03-02", "1-077"]]}, {"s": "하나", "d": "측정", "t": "중1~3 9수학03", "a": [["1m 알기", "9수학03-01", "1-078"], ["저울로 kg 재기", "9수학03-02", "1-079"], ["저울 숫자 살펴보기", "9수학03-02", "1-080"], ["그림과 무게 숫자 잇기", "9수학03-02", "1-081"], ["키 재기", "9수학03-01", "1-082"], ["긴바늘로 몇 분", "9수학03-03", "1-083"], ["60분은 1시간", "9수학03-03", "1-084"], ["달력에서 날짜 찾기", "9수학03-04", "1-085"], ["달력 살펴보기", "9수학03-04", "1-086"]]}, {"s": "하나", "d": "측정", "t": "고1~3 12수학03", "a": [["측정 도구 고르기", "12수학03-01 ~ 03", "1-087"], ["하루 계획표", "12수학03-05 · 06", "1-088"], ["어림하기", "12수학03-04", "1-089"]]}, {"s": "하나", "d": "규칙성", "t": "준비하기 초등 기초", "a": [["리듬 따라 하기", "2수학04-01 · 02", "1-090"], ["똑같이 놓기", "4수학04-01", "1-091"], ["다음에 올 것", "4수학04-02 · 03 · 6수학04-01", "1-092"], ["규칙대로 놓기", "6수학04-02", "1-093"], ["무늬 꾸미기", "6수학04-03 · 04", "1-094"]]}, {"s": "하나", "d": "규칙성", "t": "중1~3 09수학04", "a": [["짝꿍 찾기", "09수학04-01", "1-095"], ["대응표 채우기", "09수학04-02 · 03", "1-096"], ["커지는 수의 규칙", "6수학04-01 · 02", "1-097"]]}, {"s": "하나", "d": "규칙성", "t": "고1~3 12수학04", "a": [["수의 규칙", "12수학04-01", "1-098"], ["신호등·요일 규칙", "12수학04-02 · 03", "1-099"]]}, {"s": "하나", "d": "자료와 가능성", "t": "준비하기 초등 기초", "a": [["색깔·모양으로 나누기", "4수학05-02 · 6수학05-02", "1-100"], ["무엇으로 나눴을까?", "4수학05-01 · 6수학05-01", "1-101"]]}, {"s": "하나", "d": "자료와 가능성", "t": "중1~3 9수학05", "a": [["그림그래프 만들기", "9수학05-02", "1-102"], ["그림그래프 보고 찾기", "9수학05-03", "1-103"], ["나누고 그래프 꾸미기", "9수학05-01 · 02 · 03", "1-104"], ["그래프 판 살펴보기", "9수학05-03", "1-105"], ["나올까? 안 나올까?", "9수학05-04", "1-106"], ["두 가지를 보고 찾기", "9수학05-01", "1-107"]]}, {"s": "하나", "d": "자료와 가능성", "t": "고1~3 12수학05", "a": [["진열대에서 찾기", "12수학05-02", "1-108"], ["생활 그래프 읽기", "12수학05-03 · 04", "1-109"], ["일어날까? 안 일어날까?", "12수학05-05", "1-110"]]}, {"s": "둘", "d": "수와 연산", "t": "1단원 100까지의 수", "a": [["묶음 가게", "6수학01-01 · 02", "2-001"], ["수 배열표 빈칸", "6수학01-02", "2-002"], ["뛰어 세기 개구리", "6수학01-01", "2-003"]]}, {"s": "둘", "d": "수와 연산", "t": "2단원 수의 순서", "a": [["수 띠 걷기", "6수학01-03", "2-004"], ["앞·뒤 수 찾기", "6수학01-03", "2-005"], ["거꾸로 기차", "6수학01-03", "2-006"], ["10 큰 수·10 작은 수", "6수학01-01 · 03", "2-007"]]}, {"s": "둘", "d": "수와 연산", "t": "3단원 크기 비교", "a": [["더 큰 수 고르기", "6수학01-03", "2-008"], ["수직선 비교", "6수학01-03", "2-009"], ["악어 부등호", "6수학01-03", "2-010"], ["맞아요·틀려요", "6수학01-03", "2-011"], ["크기 순서대로", "6수학01-03", "2-012"], ["생활 속 비교", "6수학01-03 · 9수학01-03", "2-013"]]}, {"s": "둘", "d": "수와 연산", "t": "4단원 이어 세기", "a": [["빨간 점 덧셈", "4수학01-08 · 6수학01-04", "2-014"], ["빨간 점 뺄셈", "4수학01-09 · 6수학01-05", "2-015"], ["커질까 작아질까", "4수학01-08 · 09", "2-016"], ["수직선 뛰기", "4수학01-08 · 09", "2-017"]]}, {"s": "둘", "d": "수와 연산", "t": "5단원 10 이용", "a": [["10 만들기", "6수학01-04 · 05", "2-018"], ["10 건너기", "9수학01-07 · 12수학01-10", "2-019"]]}, {"s": "둘", "d": "수와 연산", "t": "6단원 두 자리 계산", "a": [["자리 집 세로셈", "6수학01-06 · 07", "2-020"], ["동전 가게", "4수학01-11 · 12", "2-021"]]}, {"s": "둘", "d": "수와 연산", "t": "7단원 세 자리·생활", "a": [["화폐 읽기", "4수학01-11 · 6수학01-09", "2-022"], ["세 자리 부등호", "9수학01-03", "2-023"], ["지폐로 값 치르기", "6수학01-11 · 12수학01-14", "2-024"]]}, {"s": "둘", "d": "도형", "t": "새싹 9수학02", "a": [["꼭짓점 세기", "9수학02-03", "2-025"], ["변 세기", "9수학02-03", "2-026"], ["같은 모양 모두 찾기", "9수학02-02", "2-027"], ["점선 따라 그리기", "9수학02-04", "2-028"], ["모양자로 본뜨기", "9수학02-04", "2-029"]]}, {"s": "둘", "d": "측정", "t": "새싹 9수학03", "a": [["몇 시 몇 분", "6수학03-03 · 9수학03-03", "2-030"], ["자로 cm 재기", "6수학03-01", "2-031"], ["무게 비교 부등호", "9수학03-02", "2-032"]]}, {"s": "둘", "d": "규칙성", "t": "새싹 6수학04", "a": [["수 배열표 규칙", "6수학04-01", "2-033"], ["규칙 이어 놓기", "6수학04-02", "2-034"]]}, {"s": "둘", "d": "자료와 가능성", "t": "새싹 9수학05", "a": [["세어서 표 만들기", "9수학05-02", "2-035"], ["막대그래프 읽기", "9수학05-03", "2-036"], ["그림그래프 보고 찾기", "9수학05-03", "2-037"]]}];
 const SCORE=[[5,'도움 없이 혼자 했어요'],[4,'말로 한 번 알려 주었어요'],[3,'손가락이나 몸짓으로 알려 주었어요'],[2,'손·팔을 살짝 잡아 이끌었어요'],[1,'손을 잡고 함께 눌렀어요']];
 const LVS=['해당 없음','하','중','상'];
+const SCORE2=[['확인 못함','확인 못했어요','도움 정도를 보지 못했어요'],['수행 못함','수행하지 못했어요','응답하지 못했어요']];
+const DONE=[['O','끝까지 했어요'],['X','중간에 멈췄어요'],['시작 못함','시작하지 못했어요'],['확인 못함','확인 못했어요']];
+const APPH=[['안내 없음','정답 안내 없이 했어요'],['다시 듣기','지시문을 다시 들었어요'],['반짝임·손가락','정답 반짝임이나 손가락 안내를 받았어요'],['그 밖의 안내','그 밖의 정답 안내를 받았어요'],['확인 못함','확인 못했어요']];
+const isNum=v=>typeof v==='number'&&v>=1&&v<=5;
 const $=s=>document.querySelector(s);const el=(t,c,h,p)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;if(p)p.appendChild(e);return e};
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let CFG={};try{CFG=JSON.parse(localStorage.getItem('hdlog')||'{}')}catch(e){}
@@ -113,38 +190,74 @@ async function api(req){const r=await fetch(CFG.api,{method:'POST',body:JSON.str
 let PIN=sessionStorage.getItem('hdlog-pin')||'';
 function show(id){['setup','input','teacher'].forEach(x=>$('#'+x).classList.toggle('hide',x!==id))}
 
+/* ---------- 안내문 ---------- */
+function openGuide(p){$('#guide').classList.remove('hide');gTab(p||0);try{localStorage.setItem('hdlog-guide','1')}catch(e){}}
+function gTab(p){document.querySelectorAll('#gTabs button').forEach(b=>b.classList.toggle('on',+b.dataset.g===p));document.querySelectorAll('.gp').forEach(x=>x.classList.toggle('hide',+x.dataset.p!==p));$('#guide').scrollTop=0}
+document.querySelectorAll('#gTabs button').forEach(b=>b.onclick=()=>gTab(+b.dataset.g));
+$('#guideBtn').onclick=()=>openGuide(0);$('#guideClose').onclick=()=>$('#guide').classList.add('hide');$('#gHelp').onclick=()=>openGuide(1);
+
+/* ---------- 이 태블릿의 하나둘 수학 결과 (같은 주소에서만 읽혀요) ---------- */
+const RKEY='hanadul-results';
+const recAll=()=>{try{return JSON.parse(localStorage.getItem(RKEY)||'[]')}catch(e){return[]}};
+const recMark=id=>{try{const a=recAll();const x=a.find(r=>r.id===id);if(x){x.sent=1;localStorage.setItem(RKEY,JSON.stringify(a))}}catch(e){}};
+const PROMPT={step:'단계별 도움',finger:'바로 손가락',wrong:'틀렸을 때만',teacher:'선생님만'};
+const ago=t=>{const m=Math.round((Date.now()-t)/60000);return m<1?'방금':m<60?`${m}분 전`:m<1440?`${Math.round(m/60)}시간 전`:`${Math.round(m/1440)}일 전`};
+const mmss=s=>`${Math.floor(s/60)}분 ${s%60}초`;
+function appLine(r){return `${r.n}문항 중 혼자 ${r.indep} · 앱 도움 ${r.helped} · 틀림 ${r.miss} · ${mmss(r.sec)}${r.done?'':' · 중간에 멈춤'}`}
+function pickRec(r){F.app=r;F.st=r.stage;const T=ACTS.find(a=>a.s===r.stage&&a.d===r.dom&&a.t===r.tab&&a.a.some(x=>x[0]===r.act))||ACTS.find(a=>a.s===r.stage&&a.a.some(x=>x[0]===r.act));
+  if(T){F.dom=T.d;F.tab=T.t;F.act=r.act;F.code=(T.a.find(x=>x[0]===r.act)||[])[1]||r.code}else{F.dom=r.dom;F.tab=r.tab;F.act=r.act;F.code=r.code}
+  F.aid=r.aid||(T&&(T.a.find(x=>x[0]===r.act)||[])[2])||'';F.lv=r.lv||'해당 없음';F.done=r.done?'O':'X';renderInput()}
+
+/* ---------- 놀이 번호·이름 찾기 ---------- */
+function findAct(){const q=$('#findIn').value.trim();const box=$('#findRes');box.innerHTML='';if(!q)return;const m=q.match(/^([12])\s*[-–—.]?\s*(\d{1,3})$/);const id=m?m[1]+'-'+m[2].padStart(3,'0'):null;
+  const hits=[];ACTS.forEach(T=>T.a.forEach(x=>{if(id?x[2]===id:x[0].replace(/\s/g,'').includes(q.replace(/\s/g,'')))hits.push([T,x])}));
+  if(!hits.length){el('span','note','일치하는 놀이가 없어요. 아래에서 차례로 골라요.',box);return}
+  const go=([T,x])=>{F.app=null;F.st=T.s;F.dom=T.d;F.tab=T.t;F.act=x[0];F.code=x[1];F.aid=x[2]||'';box.innerHTML='';$('#findIn').value='';renderInput();toast(`${x[2]} ${x[0]}`)};
+  if(hits.length===1)return go(hits[0]);hits.slice(0,12).forEach(h=>{const b=el('button','chip act',`${esc(h[1][2])}  ${esc(h[1][0])}<small>${esc(h[0].s)} › ${esc(h[0].d)} › ${esc(h[0].t)}</small>`,box);b.onclick=()=>go(h)})}
+$('#findBtn').onclick=findAct;$('#findIn').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();findAct()}};
+
 /* ---------- 지원인력 입력 ---------- */
-const F={cls:null,alias:null,st:'하나',dom:null,tab:null,act:null,code:'',lv:'해당 없음',score:0,done:true};let ROSTER=[];
+const F={cls:null,alias:null,st:'하나',dom:null,tab:null,act:null,code:'',aid:'',lv:'해당 없음',score:0,done:'O',app:null,ah:null};let ROSTER=[];
 function chips(box,items,cur,on,cls){box.innerHTML='';items.forEach(it=>{const[v,lab,sub]=Array.isArray(it)?it:[it,it];const b=el('button','chip'+(cls?' '+cls:'')+(v===cur?' on':''),esc(lab)+(sub?`<small>${esc(sub)}</small>`:''),box);b.onclick=()=>on(v)})}
 function renderInput(){
   const classes=[...new Set(ROSTER.map(r=>r['반']))];
   if(!classes.length){$('#clsChips').innerHTML='<span class="note">선생님이 [학생 관리]에서 반과 별명을 먼저 등록해야 해요.</span>'}else chips($('#clsChips'),classes,F.cls,v=>{F.cls=v;F.alias=null;renderInput()});
   chips($('#stuChips'),F.cls?ROSTER.filter(r=>r['반']===F.cls).map(r=>r['별명']):[],F.alias,v=>{F.alias=v;renderInput()});
-  chips($('#stChips'),[['하나','🌰 하나 (씨앗)'],['둘','🌱 둘 (새싹)']],F.st,v=>{F.st=v;F.dom=F.tab=F.act=null;renderInput()});
+  chips($('#stChips'),[['하나','🌰 하나 (씨앗)'],['둘','🌱 둘 (새싹)']],F.st,v=>{F.app=null;F.st=v;F.dom=F.tab=F.act=null;renderInput()});
   const doms=[...new Set(ACTS.filter(a=>a.s===F.st).map(a=>a.d))];
-  chips($('#domChips'),doms,F.dom,v=>{F.dom=v;F.tab=F.act=null;renderInput()});
+  chips($('#domChips'),doms,F.dom,v=>{F.app=null;F.dom=v;F.tab=F.act=null;renderInput()});
   const tabs=ACTS.filter(a=>a.s===F.st&&a.d===F.dom).map(a=>a.t);
-  chips($('#tabChips'),tabs,F.tab,v=>{F.tab=v;F.act=null;renderInput()});
+  chips($('#tabChips'),tabs,F.tab,v=>{F.app=null;F.tab=v;F.act=null;renderInput()});
   const T=ACTS.find(a=>a.s===F.st&&a.d===F.dom&&a.t===F.tab);
-  chips($('#actChips'),T?T.a.map(x=>[x[0],x[0],x[1]]):[],F.act,v=>{F.act=v;F.code=(T.a.find(x=>x[0]===v)||[])[1]||'';renderInput()},'act');
+  chips($('#actChips'),T?T.a.map(x=>[x[0],(x[2]?x[2]+'  ':'')+x[0],x[1]]):[],F.act,v=>{F.app=null;F.act=v;const r=T.a.find(x=>x[0]===v)||[];F.code=r[1]||'';F.aid=r[2]||'';renderInput()},'act');
   chips($('#lvChips'),LVS,F.lv,v=>{F.lv=v;renderInput()});
   const sb=$('#scoreBox');sb.innerHTML='';SCORE.forEach(([n,t])=>{const b=el('button','sc'+(F.score===n?' on':''),`<b class="s${n}">${n}</b><span>${t}</span>`,sb);b.onclick=()=>{F.score=n;renderInput()}});
-  chips($('#doneChips'),[[true,'끝까지 했어요'],[false,'중간에 멈췄어요']],F.done,v=>{F.done=v;renderInput()});
-  $('#saveBtn').disabled=!(F.cls&&F.alias&&F.act&&F.score);saveQ()}
+  chips($('#score2'),SCORE2.map(x=>[x[0],x[1],x[2]]),F.score,v=>{F.score=v;renderInput()});
+  $('#ahCard').classList.toggle('hide',!!F.app);chips($('#ahChips'),APPH.map(x=>[x[0],x[1]]),F.ah,v=>{F.ah=v;renderInput()});
+  sb.style.gridTemplateColumns=F.app?'repeat(6,1fr)':'';if(F.app){const b=el('button','sc'+(F.score===-1?' on':''),`<b style="background:#bbb">–</b><span>옆에 없어서 체크 안 함 (앱 결과만)</span>`,sb);b.onclick=()=>{F.score=-1;renderInput()}}
+  const recs=recAll().filter(r=>!r.sent).sort((a,b)=>b.t-a.t).slice(0,6);$('#recCard').classList.toggle('hide',!recs.length);$('#manNum').textContent=recs.length?'3':'2';$('#scNum').textContent=recs.length?'4':'3';$('#ahNum').textContent=recs.length?'5':'4';$('#manTitle').textContent=recs.length?'목록에 없으면 직접 고르기':'한 놀이';
+  const rl=$('#recList');rl.innerHTML='';recs.forEach(r=>{const bar=Array.from({length:r.n},(_,i)=>`<i class="${i<r.indep?'i1':i<r.indep+r.helped?'i2':'i3'}"></i>`).join('');
+    const b=el('button','rbtn'+(F.app&&F.app.id===r.id?' on':''),`<span class="rt">${esc(r.act)}</span><span class="rm">${ago(r.t)}</span><span class="rm">${esc(r.stage)} › ${esc(r.dom)} › ${esc(r.tab)}${r.lv?' · '+esc(r.lv):''}</span><span class="rbar">${bar}</span><span class="rm" style="grid-column:1/-1">${esc(appLine(r))} · 앱 도움 방식: ${esc(PROMPT[r.prompt]||r.prompt)}</span>`,rl);b.onclick=()=>pickRec(r)});
+  chips($('#doneChips'),DONE,F.done,v=>{F.done=v;renderInput()});
+  $('#saveBtn').disabled=!(F.cls&&F.alias&&F.act&&(F.score>0||typeof F.score==='string'||(F.score===-1&&F.app))&&(F.app||F.ah));saveQ()}
 async function flush(){if(!QUEUE.length||!CFG.api)return;const rest=[];for(const q of QUEUE){try{await api({action:'add',code:CFG.code,pin:PIN,entry:q})}catch(e){rest.push(q)}}QUEUE=rest;saveQ()}
-$('#saveBtn').onclick=async()=>{const entry={cls:F.cls,alias:F.alias,stage:F.st,dom:F.dom,tab:F.tab,act:F.act,lv:F.lv==='해당 없음'?'':F.lv,score:F.score,done:F.done};$('#saveBtn').disabled=true;
+$('#saveBtn').onclick=async()=>{const entry={cls:F.cls,alias:F.alias,stage:F.st,dom:F.dom,tab:F.tab,act:F.act,aid:F.aid,code:F.code,lv:F.lv==='해당 없음'?'':F.lv,score:F.score>0||typeof F.score==='string'?F.score:0,done:F.done,apphelp:F.app?'':F.ah,app:F.app?{n:F.app.n,indep:F.app.indep,helped:F.app.helped,miss:F.app.miss,sec:F.app.sec,prompt:F.app.prompt,t:F.app.t,code:F.app.code}:null};if(F.app)recMark(F.app.id);$('#saveBtn').disabled=true;
   try{await api({action:'add',code:CFG.code,pin:PIN,entry});toast(`${F.alias} · ${F.act} 저장했어요`)}catch(e){QUEUE.push(entry);saveQ();toast('인터넷이 안 돼서 이 기기에 잠시 모아 둘게요')}
-  F.score=0;F.done=true;renderInput()};
+  F.score=0;F.done='O';F.app=null;F.ah=null;renderInput()};
 async function loadRoster(){try{const j=await api({action:'roster',code:CFG.code,pin:PIN});ROSTER=j.students}catch(e){toast(e.message)}renderInput()}
 
 /* ---------- 선생님 ---------- */
 let DATA={students:[],checks:[],memos:[]};let TT='pend';let SEL={cls:null,alias:null};
 const actIndex=(st,dom,tab,act)=>{const T=ACTS.find(a=>a.s===st&&a.d===dom&&a.t===tab);if(!T)return null;const i=T.a.findIndex(x=>x[0]===act);return{T,i}};
-function recommend(rows,st,dom,tab,act,lv){const s=rows.map(r=>+r['점수']);const last=s.slice(-3);const avg=last.reduce((a,b)=>a+b,0)/(last.length||1);const ix=actIndex(st,dom,tab,act);
+function recommend(rows,st,dom,tab,act,lv){const s=rows.map(r=>+r['점수']).filter(v=>v>0);const last=s.slice(-3);const avg=last.length?last.reduce((a,b)=>a+b,0)/last.length:NaN;const ap=rows.filter(hasApp).slice(-3);const ar=ap.length?ap.reduce((a,r)=>a+(+r['앱 혼자 정답']),0)/Math.max(1,ap.reduce((a,r)=>a+(+r['앱 문항']),0)):NaN;const ix=actIndex(st,dom,tab,act);
   const nextAct=ix&&ix.T.a[ix.i+1]?ix.T.a[ix.i+1][0]:null,prevAct=ix&&ix.i>0?ix.T.a[ix.i-1][0]:null;const L=['하','중','상'],li=L.indexOf(lv);
-  if(last.length>=3&&avg>=4.5)return{k:'up',t:li>=0&&li<2?`${L[li+1]} 수준으로 조정 검토`:nextAct?`다음 놀이 '${nextAct}' 검토`:'후속 단계 검토'};
-  if(last.length>=2&&avg<=2)return{k:'down',t:li>0?`${L[li-1]} 수준으로 조정 검토`:prevAct?`앞 놀이 '${prevAct}'로 돌아가기 검토`:'선수 놀이 검토'};
+  const upOK=(last.length>=3&&avg>=4.5&&(isNaN(ar)||ar>=.8))||(isNaN(avg)&&ap.length>=3&&ar>=.8);const downOK=(last.length>=2&&avg<=2)||(ap.length>=2&&ar<.4&&!(avg>=4));
+  if(upOK)return{k:'up',t:li>=0&&li<2?`${L[li+1]} 수준으로 조정 검토`:nextAct?`다음 놀이 '${nextAct}' 검토`:'후속 단계 검토'};
+  if(downOK)return{k:'down',t:li>0?`${L[li-1]} 수준으로 조정 검토`:prevAct?`앞 놀이 '${prevAct}'로 돌아가기 검토`:'선수 놀이 검토'};
   return{k:'keep',t:'지금 놀이 반복'}}
+const scoreCell=c=>{const v=c['점수'];if(v===''||v==null)return'<span class="q">체크 안 함</span>';if(+v>=1&&+v<=5)return`<span class="pill s${+v}">${+v}</span>`;return`<span class="q">${esc(v)}</span>`};
+const hasApp=c=>c['앱 문항']!==''&&c['앱 문항']!=null&&c['앱 문항']!==undefined;
+const appCell=c=>hasApp(c)?`<b>${c['앱 혼자 정답']}/${c['앱 문항']}</b> 혼자<div class="q">앱 도움 ${c['앱 도움 문항']} · 틀림 ${c['앱 틀린 횟수']} · ${mmss(+c['앱 걸린 시간(초)']||0)}</div><div class="q">${esc(PROMPT[c['앱 도움 방식']]||c['앱 도움 방식']||'')}</div>`:c['앱 정답 안내(관찰)']?`<span class="q">관찰: ${esc(c['앱 정답 안내(관찰)'])}</span>`:'<span class="q">-</span>';
 const fmtD=s=>{const d=new Date(s);return isNaN(d)?'':`${d.getMonth()+1}/${d.getDate()}`};
 async function tload(){try{DATA=await api({action:'all',pin:PIN});renderT()}catch(e){toast(e.message)}}
 function renderT(){document.querySelectorAll('.tabs [data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===TT));['pend','stu','mng'].forEach(x=>$('#t-'+x).classList.toggle('hide',x!==TT));
@@ -152,8 +265,8 @@ function renderT(){document.querySelectorAll('.tabs [data-t]').forEach(b=>b.clas
   /* 대기 */
   const P=$('#t-pend');P.innerHTML='';const c1=el('div','card',`<h2>확인 대기 <span class="q">지원인력이 체크한 사실이에요. 반영한 것만 학생 기록에 들어가요.</span></h2>`,P);
   if(!pend.length)el('p','note','확인할 기록이 없어요.',c1);else{const bar=el('div','row noprint','',c1);const all=el('button','mini ok','모두 반영',bar);all.onclick=()=>review(pend.map(c=>c.ID),'반영');
-    const tb=el('table','',`<tr><th>날짜</th><th>반 · 별명</th><th>놀이</th><th>수준</th><th>점수</th><th>끝까지</th><th></th></tr>`,c1);
-    pend.forEach(c=>{const tr=el('tr','',`<td>${fmtD(c['시각'])}</td><td>${esc(c['반'])} · <b>${esc(c['별명'])}</b></td><td>${esc(c['놀이'])}<div class="q">${esc(c['단계'])} › ${esc(c['영역'])} › ${esc(c['탭'])}</div></td><td>${esc(c['수준'])||'-'}</td><td><span class="pill s${c['점수']}">${c['점수']}</span></td><td>${c['끝까지']}</td><td class="noprint"></td>`,tb);
+    const tb=el('table','',`<tr><th>날짜</th><th>반 · 별명</th><th>놀이</th><th>수준</th><th>지원인력</th><th>앱 결과</th><th>끝까지</th><th></th></tr>`,c1);
+    pend.forEach(c=>{const tr=el('tr','',`<td>${fmtD(c['시각'])}</td><td>${esc(c['반'])} · <b>${esc(c['별명'])}</b></td><td>${c['놀이 번호']?`<b>${esc(c['놀이 번호'])}</b> `:''}${esc(c['놀이'])}<div class="q">${esc(c['단계'])} › ${esc(c['영역'])} › ${esc(c['탭'])}</div></td><td>${esc(c['수준'])||'-'}</td><td>${scoreCell(c)}</td><td>${appCell(c)}</td><td>${esc(c['끝까지'])}</td><td class="noprint"></td>`,tb);
       const td=tr.lastChild;const a=el('button','mini ok','반영',td);a.onclick=()=>review([c.ID],'반영');el('span','',' ',td);const b=el('button','mini no','보류',td);b.onclick=()=>review([c.ID],'보류')})}
   /* 학생별 */
   const S=$('#t-stu');S.innerHTML='';const c2=el('div','card','<h2>학생 고르기</h2>',S);const classes=[...new Set(DATA.students.map(r=>r['반']))];const cc=el('div','chips','',c2);chips(cc,classes,SEL.cls,v=>{SEL.cls=v;SEL.alias=null;renderT()});el('div','','<div style="height:10px"></div>',c2);
@@ -162,12 +275,12 @@ function renderT(){document.querySelectorAll('.tabs [data-t]').forEach(b=>b.clas
     const g={};mine.forEach(c=>{const k=[c['단계'],c['영역'],c['탭'],c['놀이'],c['수준']].join('|');(g[k]=g[k]||[]).push(c)});
     const c3=el('div','card',`<h2>${esc(SEL.alias)} 학생 놀이별 기록 <span class="q">반영된 기록 ${mine.length}개 · 1(손 잡고) ~ 5(혼자)</span></h2>`,S);
     const lines=[];
-    if(!mine.length)el('p','note','반영된 기록이 아직 없어요.',c3);else{const tb=el('table','','<tr><th>놀이</th><th>수준</th><th>횟수</th><th>점수 변화</th><th>최근 3회 평균</th><th>기계적 제안 (참고)</th></tr>',c3);
-      Object.entries(g).forEach(([k,rows])=>{const[st,dom,tab,act,lv]=k.split('|');const s=rows.map(r=>+r['점수']);const last=s.slice(-3);const avg=(last.reduce((a,b)=>a+b,0)/last.length);const rc=recommend(rows,st,dom,tab,act,lv);
+    if(!mine.length)el('p','note','반영된 기록이 아직 없어요.',c3);else{const tb=el('table','','<tr><th>놀이</th><th>수준</th><th>횟수</th><th>지원인력 점수 변화</th><th>최근 3회 평균</th><th>앱 혼자 정답 (최근 3회)</th><th>기계적 제안 (참고)</th></tr>',c3);
+      Object.entries(g).forEach(([k,rows])=>{const[st,dom,tab,act,lv]=k.split('|');const s=rows.map(r=>+r['점수']).filter(v=>v>0);const last=s.slice(-3);const avg=last.length?(last.reduce((a,b)=>a+b,0)/last.length):NaN;const ap=rows.filter(hasApp).slice(-3);const an=ap.reduce((a,r)=>a+(+r['앱 문항']),0),ai=ap.reduce((a,r)=>a+(+r['앱 혼자 정답']),0);const apTxt=an?`${ai}/${an} (${Math.round(ai/an*100)}%)`:'-';const rc=recommend(rows,st,dom,tab,act,lv);
         const sp=`<span class="spark">${s.slice(-10).map(v=>`<i class="s${v}" style="height:${v*6}px"></i>`).join('')}</span>`;
-        el('tr','',`<td>${esc(act)}<div class="q">${esc(st)} › ${esc(dom)} › ${esc(tab)}</div></td><td>${esc(lv)||'-'}</td><td>${s.length}</td><td>${sp} <span class="q">${s[0]}→${s[s.length-1]}</span></td><td>${avg.toFixed(1)}</td><td><span class="rec ${rc.k}">${esc(rc.t)}</span></td>`,tb);
-        const sup=avg>=4.5?'도움 없이 수행':avg>=3.5?'언어적 촉구로 수행':avg>=2.5?'몸짓·가리키기 촉구로 수행':avg>=1.5?'부분 신체 촉구로 수행':'전체 신체 촉구로 수행';
-        lines.push(`· ${act}(${st} ${tab}${lv?', '+lv:''}): ${s.length}회, 점수 ${s[0]}→${s[s.length-1]}, 최근 ${sup}. 제안: ${rc.t}`)})}
+        el('tr','',`<td>${esc(act)}<div class="q">${esc(st)} › ${esc(dom)} › ${esc(tab)}</div></td><td>${esc(lv)||'-'}</td><td>${rows.length}</td><td>${s.length?sp+` <span class="q">${s[0]}→${s[s.length-1]}</span>`:'<span class="q">체크 없음</span>'}</td><td>${isNaN(avg)?'-':avg.toFixed(1)}</td><td>${apTxt}</td><td><span class="rec ${rc.k}">${esc(rc.t)}</span></td>`,tb);
+        const sup=isNaN(avg)?'':avg>=4.5?'도움 없이 수행':avg>=3.5?'언어적 촉구로 수행':avg>=2.5?'몸짓·가리키기 촉구로 수행':avg>=1.5?'부분 신체 촉구로 수행':'전체 신체 촉구로 수행';
+        lines.push(`· ${act}(${st} ${tab}${lv?', '+lv:''}): ${rows.length}회${s.length?`, 지원인력 점수 ${s[0]}→${s[s.length-1]}, 최근 ${sup}`:''}${an?`, 앱에서 혼자 맞힌 문항 ${ai}/${an}`:''}. 제안: ${rc.t}`)})}
     const memos=DATA.memos.filter(m=>m['반']===SEL.cls&&m['별명']===SEL.alias);
     const c4=el('div','card','<h2>선생님 관찰평가 메모 <span class="q">특수교사만 써요</span></h2>',S);memos.forEach(m=>el('p','note',`<b>${fmtD(m['시각'])}</b> ${esc(m['메모'])}`,c4));
     const ta=el('textarea','noprint','',c4);ta.placeholder='예) 두 수 비교에서 십의 자리를 먼저 보는 전략이 생김. 다음 달 개별화 목표를 언어적 촉구 → 독립 수행으로 조정.';const mb=el('button','save noprint','메모 저장',c4);mb.onclick=async()=>{if(!ta.value.trim())return;try{await api({action:'memo',pin:PIN,cls:SEL.cls,alias:SEL.alias,text:ta.value.trim()});toast('메모를 저장했어요');tload()}catch(e){toast(e.message)}};
@@ -179,13 +292,16 @@ function renderT(){document.querySelectorAll('.tabs [data-t]').forEach(b=>b.clas
   const r1=el('div','row','',m1);const ci=el('input','',null,r1);ci.placeholder='반 (예: 2-2 대나무반)';ci.value=SEL.cls||'';const ai=el('input','',null,r1);ai.placeholder='별명 (예: 파란 고래)';const ab=el('button','save','등록',r1);ab.onclick=async()=>{try{await api({action:'addStudent',pin:PIN,cls:ci.value.trim(),alias:ai.value.trim()});toast('등록했어요');ai.value='';tload()}catch(e){toast(e.message)}};
   const m2=el('div','card','<h2>등록된 학생</h2>',M);const tb2=el('table','','<tr><th>반</th><th>별명</th><th>반영 기록</th><th></th></tr>',m2);
   DATA.students.forEach(s=>{const n=DATA.checks.filter(c=>c['반']===s['반']&&c['별명']===s['별명']).length;const tr=el('tr','',`<td>${esc(s['반'])}</td><td>${esc(s['별명'])}</td><td>${n}</td><td></td>`,tb2);const d=el('button','mini no','학생과 기록 모두 삭제',tr.lastChild);d.onclick=async()=>{if(d.dataset.k!=='1'){d.dataset.k='1';d.textContent='한 번 더 누르면 삭제';return}try{const j=await api({action:'removeStudent',pin:PIN,cls:s['반'],alias:s['별명']});toast(`${j.n}줄을 지웠어요`);tload()}catch(e){toast(e.message)}}});
-  const m3=el('div','card','<h2>지원인력 기기 연결</h2><p class="note">아래 주소를 지원인력 기기에서 한 번 열면 설정이 저장돼요. QR로 만들어 나눠 주세요.</p>',M);const link=`${location.origin}${location.pathname}?api=${encodeURIComponent(CFG.api||'')}&code=${encodeURIComponent(CFG.code||'')}`;const li=el('input','',null,m3);li.value=link;li.style.width='100%';li.readOnly=true;const cb=el('button','ghost','주소 복사',m3);cb.onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(link);toast('복사했어요')}}
+  const m3=el('div','card','<h2>지원인력 기기 연결</h2><p class="note">아래 주소를 <b>학생이 하나둘 수학을 하는 태블릿</b>에서 한 번 열고 홈 화면에 추가해 주세요. 하나둘 수학도 같은 GitHub 주소(kyulssam.github.io/12math)로 열어야 방금 한 놀이 결과를 읽을 수 있어요. 클로드 공유 링크로 연 하나둘 수학 결과는 읽히지 않아요.</p>',M);const link=`${location.origin}${location.pathname}?api=${encodeURIComponent(CFG.api||'')}&code=${encodeURIComponent(CFG.code||'')}`;const li=el('input','',null,m3);li.value=link;li.style.width='100%';li.readOnly=true;const cb=el('button','ghost','주소 복사',m3);cb.onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(link);toast('복사했어요')}}
 async function review(ids,status){try{await api({action:'review',pin:PIN,ids,status});toast(status==='반영'?'반영했어요':'보류했어요');tload()}catch(e){toast(e.message)}}
 document.querySelectorAll('.tabs [data-t]').forEach(b=>b.onclick=()=>{TT=b.dataset.t;renderT()});$('#reload').onclick=tload;
+$('#csvBtn').onclick=()=>{const rows=DATA.checks;if(!rows.length){toast('내보낼 기록이 없어요');return}const keys=[...new Set(rows.flatMap(r=>Object.keys(r)))];const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+  const csv='\uFEFF'+keys.map(q).join(',')+'\r\n'+rows.map(r=>keys.map(k=>q(r[k])).join(',')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const d=new Date();a.download=`하나둘기록_${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}.csv`;document.body.appendChild(a);a.click();a.remove();toast('CSV 파일을 내려받았어요')};
 $('#pinBtn').onclick=async()=>{PIN=$('#pinIn').value.trim();try{await api({action:'login',pin:PIN});sessionStorage.setItem('hdlog-pin',PIN);$('#pinBox').classList.add('hide');$('#tWrap').classList.remove('hide');tload()}catch(e){$('#pinMsg').textContent=e.message;PIN=''}};
 let MODE='input';$('#modeBtn').onclick=()=>{MODE=MODE==='input'?'teacher':'input';route()};
 $('#setupSave').onclick=()=>{CFG.api=$('#apiIn').value.trim();CFG.code=$('#codeIn').value.trim();saveCfg();route()};
 function route(){if(!CFG.api){show('setup');return}$('#modeBtn').textContent=MODE==='input'?'선생님':'입력 화면';$('#who').textContent=MODE==='input'?'지원인력 입력':'특수교사';
   if(MODE==='input'){show('input');loadRoster();flush()}else{show('teacher');TT='pend';if(PIN){$('#pinBox').classList.add('hide');$('#tWrap').classList.remove('hide');tload()}}}
-window.addEventListener('online',flush);route();
+window.addEventListener('online',flush);route();try{if(!localStorage.getItem('hdlog-guide')&&CFG.api)openGuide(0)}catch(e){}
+window.addEventListener('focus',()=>{if(MODE==='input'&&!$('#input').classList.contains('hide'))renderInput()});
 </script></body></html>
