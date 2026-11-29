@@ -2068,7 +2068,7 @@ function unbundle(c,r,b){const k=[3,5,2,7,4][r%5];const w=el('div','n9pic',null,
   bag.onclick=()=>{if(G.lock)return;bag.replaceWith(el('div','n9row n9ten',Array.from({length:10},()=>'<i class="n2mar"></i>').join('')));sfx.pop();clearHint();c.wait(700,()=>{c.ask('낱개는 모두 몇 개예요?');const pic=w.querySelector('.n9ten');if(pic)w.insertBefore(pic,w.firstChild);numPick(c,box,10+k,1,20,`10 묶음 1개와 낱개 ${k}개는 낱개 ${10+k}개와 같아요`,`십 묶음 하나와 낱개 ${cnt(k)} 개는 낱개 ${sino(10+k)} 개와 같아요`,{fs:90,d:shuf([k,11+k,1+k])})})}}
 function bench(c,r,b){const B=r%4===3?10:5;const lo=0,hi=B===5?10:20;let n;do n=rnd(lo,hi);while(n===B&&r%3!==2);if(r%6===5)n=B;const ans=n>B?0:n<B?2:1;
   el('div','n2big',`<b>${n}</b>은(는) ${B}보다?`.replace('은(는)',bat(sino(n))?'은':'는'),b);const st=stripEl(b,lo,hi,{fade:1});st.at(B).classList.add('me');st.at(B).classList.remove('fd');const box=el('div','',null,b);
-  c.ask(`${n}${bat(sino(n))?'은':'는'} ${B}보다 커요, 작아요?`);const L=[`${B}보다 커요`,`${B}와 같아요`,`${B}보다 작아요`];
+  c.ask(`${n}${bat(sino(n))?'은':'는'} ${B}보다 클까요, 작을까요?`,`${jn(n,'은','는')} ${sino(B)}보다 클까요? 작을까요?`);const L=[`${B}보다 커요`,`${B}와 같아요`,`${B}보다 작아요`];
   c.choice(L.map((t,i)=>({h:`<b class="n9ch">${t}</b>`,ok:i===ans})),box,{cls:'n2wons',order:1,onok:()=>{const e=st.at(n);e.classList.remove('fd');whoAt(e);c.wait(500,()=>c.win(ans===1?`${n} = ${B}`:`${n}${bat(sino(n))?'은':'는'} ${B}보다 ${ans===0?'커요 (오른쪽)':'작아요 (왼쪽)'}`))}})}
 function lineBlank(c,r,b){const hi=r%2?20:10;const ans=rnd(1,hi-1);const nl=NL(b,0,hi,{labels:'none'});for(let v=0;v<=hi;v++){if(v===ans)continue;if(hi===20&&v%2&&Math.abs(v-ans)>1)continue;const t=el('div','n9tick',v,nl.wrap);t.style.left=nl.x(v)+'px'}
   const q=el('div','n9tick q','?',nl.wrap);q.style.left=nl.x(ans)+'px';const box=el('div','',null,b);
@@ -2079,7 +2079,7 @@ function cmpMarks(b,L,a,b2){const hi=L===0?20:100;const nl=NL(b,0,hi,{labels:L==
 function sayCmp(c,r,b){const L=LV();let[a,b2]=cmpPair(L===0?0:1,r);if(L===2&&r%4===3)b2=a;cmpMarks(b,L,a,b2);
   const w=el('div','n2ineq',null,b);el('div','n2v',`<span style="color:#FF6B4A">${a}</span>`,w);el('div','n2word',`${bat(sino(a))?'은':'는'}`,w);el('div','n2v',`<span style="color:#3D7BFF">${b2}</span>`,w);el('div','n2word','보다',w);const slot=el('div','n2slot q n2wslot','?',w);
   const ans=a>b2?'커요':a<b2?'작아요':'같아요';const opts=L===2?['커요','작아요','같아요']:['커요','작아요'];if(ans==='같아요')w.children[3].textContent='와(과)';
-  c.ask(`${a}${bat(sino(a))?'은':'는'} ${b2}보다 커요? 작아요?`,`${jn(a,'은','는')} ${sino(b2)}보다 커요? 작아요?`);const box=el('div','',null,b);
+  c.ask(`${a}${bat(sino(a))?'은':'는'} ${b2}보다 클까요? 작을까요?`,`${jn(a,'은','는')} ${sino(b2)}보다 클까요? 작을까요?`);const box=el('div','',null,b);
   G.clue=()=>{el('div','n2note','수직선에서 오른쪽에 있을수록 큰 수예요',b);sfx.ding()};
   c.choice(opts.map(x=>({h:`<b class="n9ch">${x}</b>`,ok:x===ans})),box,{cls:'n2wons',order:1,onok:()=>{slot.textContent=ans;slot.classList.remove('q');slot.classList.add('in');sfx.pop();c.wait(500,()=>{const pos=(p,q)=>p>q?'뒤에 있어서 커요':'앞에 있어서 작아요';const T=(p,q)=>`${p}${bat(sino(p))?'은':'는'} ${q}보다 수직선에서 ${pos(p,q)}`,V=(p,q)=>`${jn(p,'은','는')} ${sino(q)}보다 수직선에서 ${pos(p,q)}`;
     if(a===b2)c.win2(`${a}${bat(sino(a))?'와':'과'} ${b2}는 수직선에서 같은 자리에 있어서 같아요`.replace(`${a}${bat(sino(a))?'와':'과'}`,`${a}${bat(sino(a))?'과':'와'}`),`${sino(a)}${bat(sino(a))?'과':'와'} ${sino(b2)}는 수직선에서 같은 자리에 있어서 같아요`);
