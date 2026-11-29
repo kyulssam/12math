@@ -2092,7 +2092,7 @@ function symMean(c,r,b){const L=LV();const eq=L===2&&r%3===2;const s=eq?'=':r%2?
   const w=el('div','n2ineq n2mean',null,b);const lb=el('button','n2sh n2side',shp(A[0],110,A[1],0),w);const mid=el('div','n2slot in',symH(s,L===0),w);const rb=el('button','n2sh n2side',shp(B[0],110,B[1],0),w);
   let eb=null;if(L===2){eb=el('button','act-btn n2eqbtn','두 쪽이 같아요',b)}
   const ok=s==='>'?lb:s==='<'?rb:eb;const big=s==='>'?A:B;
-  c.ask(s==='='?'어느 쪽이 더 클까요? 같으면 같아요를 눌러요':'악어가 입을 벌린 쪽을 눌러요',s==='='?'어느 쪽이 더 클까요? 같으면 같아요를 눌러요':'악어가 입을 벌린 쪽을 눌러요');c.arm(()=>ok);
+  c.ask('어느 쪽이 더 클까요?',L===2?'어느 쪽이 더 클까요? 악어가 입을 벌린 쪽을 찾아봐요. 같으면 같아요를 눌러요':'어느 쪽이 더 클까요? 악어가 입을 벌린 쪽을 찾아봐요');c.arm(()=>ok);
   G.clue=()=>{if(s!=='=')mid.innerHTML=symH(s,true);el('div','n2note',s==='='?'= 는 양쪽이 같다는 뜻이에요':'악어는 큰 쪽으로 입을 벌려요',b);sfx.ding()};
   [lb,rb,eb].filter(Boolean).forEach(e=>e.onclick=()=>{if(G.lock)return;if(e!==ok){c.miss(e);return}e.classList.add('right');c.hit(e);
     c.wait(400,()=>c.win(s==='='?'= 는 두 쪽이 같다는 뜻이에요':`입을 벌린 쪽 ${big[2]}가 더 커요`,s==='='?'같다는 뜻이에요':`악어는 큰 쪽으로 입을 벌려요. ${big[2]}가 더 커요`))})}
