@@ -912,6 +912,8 @@ button:focus-visible{outline:6px solid #3D7BFF!important;outline-offset:4px}
 .n2word{font-size:44px;font-family:Jua,sans-serif;align-self:center}
 .n2wslot{min-width:150px;font-size:44px}
 .n2box{color:#B8B2A0}
+.n2mean{gap:26px}.n2side{cursor:pointer}.n2side.right{border-color:var(--green);background:#EAFBF3}
+.n2eqbtn{margin-top:10px;font-size:34px;background:#fff;color:var(--ink);border:5px solid var(--line);box-shadow:0 6px 0 var(--line)}
 </style>
 </head>
 <body>
@@ -2086,11 +2088,14 @@ function sayCmp(c,r,b){const L=LV();let[a,b2]=cmpPair(L===0?0:1,r);if(L===2&&r%4
     if(a===b2)c.win2(`${a}${bat(sino(a))?'와':'과'} ${b2}는 수직선에서 같은 자리에 있어서 같아요`.replace(`${a}${bat(sino(a))?'와':'과'}`,`${a}${bat(sino(a))?'과':'와'}`),`${sino(a)}${bat(sino(a))?'과':'와'} ${sino(b2)}는 수직선에서 같은 자리에 있어서 같아요`);
     else c.win2(T(a,b2),`${V(a,b2)}. ${V(b2,a)}`)})}})}
 function symMean(c,r,b){const L=LV();const eq=L===2&&r%3===2;const s=eq?'=':r%2?'<':'>';
-  const w=el('div','n2ineq',null,b);el('div','n2v n2box','□',w);el('div','n2slot in',symH(s,L===0),w);el('div','n2v n2box','□',w);
-  const ans=s==='>'?'왼쪽 수가 커요':s==='<'?'오른쪽 수가 커요':'두 수가 같아요';const opts=L===2?['왼쪽 수가 커요','오른쪽 수가 커요','두 수가 같아요']:['왼쪽 수가 커요','오른쪽 수가 커요'];
-  c.ask(s==='='?'이 기호는 무슨 뜻일까요?':'이 기호는 어느 쪽이 크다는 뜻일까요?');const box=el('div','',null,b);
-  G.clue=()=>{if(s!=='=')w.children[1].innerHTML=symH(s,true);el('div','n2note',s==='='?'= 는 양쪽이 같다는 뜻이에요':'악어는 큰 수 쪽으로 입을 벌려요. 벌린 쪽이 커요',b);sfx.ding()};
-  c.choice(opts.map(x=>({h:`<b class="n9ch">${x}</b>`,ok:x===ans})),box,{cls:'n2wons',order:1,onok:()=>c.wait(400,()=>c.win(s==='='?'= 는 두 수가 같다는 뜻이에요':`${s.replace('<','&lt;').replace('>','&gt;')} 는 입을 벌린 ${s==='>'?'왼쪽':'오른쪽'} 수가 크다는 뜻이에요`,s==='='?'같다는 뜻이에요':`입을 벌린 ${s==='>'?'왼쪽':'오른쪽'} 수가 커요`))})}
+  const SH=[['s','#E5362A','빨간 네모'],['t','#3D7BFF','파란 세모'],['o','#22B07D','초록 동그라미'],['s','#FFB400','노란 네모']];const k=r%4;const A=SH[k],B=s==='='?SH[k]:SH[(k+1)%4];
+  const w=el('div','n2ineq n2mean',null,b);const lb=el('button','n2sh n2side',shp(A[0],110,A[1],0),w);const mid=el('div','n2slot in',symH(s,L===0),w);const rb=el('button','n2sh n2side',shp(B[0],110,B[1],0),w);
+  let eb=null;if(L===2){eb=el('button','act-btn n2eqbtn','두 쪽이 같아요',b)}
+  const ok=s==='>'?lb:s==='<'?rb:eb;const big=s==='>'?A:B;
+  c.ask(s==='='?'어느 쪽이 더 클까요? 같으면 같아요를 눌러요':'악어가 입을 벌린 쪽을 눌러요',s==='='?'어느 쪽이 더 클까요? 같으면 같아요를 눌러요':'악어가 입을 벌린 쪽을 눌러요');c.arm(()=>ok);
+  G.clue=()=>{if(s!=='=')mid.innerHTML=symH(s,true);el('div','n2note',s==='='?'= 는 양쪽이 같다는 뜻이에요':'악어는 큰 쪽으로 입을 벌려요',b);sfx.ding()};
+  [lb,rb,eb].filter(Boolean).forEach(e=>e.onclick=()=>{if(G.lock)return;if(e!==ok){c.miss(e);return}e.classList.add('right');c.hit(e);
+    c.wait(400,()=>c.win(s==='='?'= 는 두 쪽이 같다는 뜻이에요':`입을 벌린 쪽 ${big[2]}가 더 커요`,s==='='?'같다는 뜻이에요':`악어는 큰 쪽으로 입을 벌려요. ${big[2]}가 더 커요`))})}
 function symRead(c,r,b){const L=LV();let[a,b2]=cmpPair(L===0?0:1,r);if(L===2&&r%4===3)b2=a;const s=SYM(a,b2);
   const w=el('div','n2ineq',null,b);el('div','n2v',a,w);el('div','n2slot in',symH(s,L===0),w);el('div','n2v',b2,w);
   const P=(x,y,t)=>`${x}${bat(sino(x))?'은':'는'} ${y}${t==='같아요'?(bat(sino(y))?'과':'와'):'보다'} ${t}`;
