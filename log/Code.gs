@@ -19,7 +19,8 @@ const SH = {
   checks: ['ID', '시각', '반', '별명', '단계', '영역', '탭', '놀이', '수준', '점수', '끝까지', '상태', '확인일', '교사 메모',
            '앱 문항', '앱 혼자 정답', '앱 도움 문항', '앱 틀린 횟수', '앱 걸린 시간(초)', '앱 도움 방식', '앱 기록 시각', '성취기준',
            '놀이 번호', '앱 정답 안내(관찰)'],
-  memos: ['시각', '반', '별명', '메모']
+  memos: ['시각', '반', '별명', '메모'],
+  feedback: ['시각', '종류', '작성자', '내용', '단계', '기기']
 };
 
 /**
@@ -57,6 +58,7 @@ function setup() {
   });
   const blank = ss.getSheetByName('Sheet1') || ss.getSheetByName('시트1');
   if (blank && ss.getSheets().length > 1 && blank.getLastRow() === 0) ss.deleteSheet(blank);
+  MailApp.getRemainingDailyQuota(); // 피드백 메일 보내기 권한을 이때 허락받아요
   Logger.log('기록이 저장되는 스프레드시트: ' + ss.getUrl());
 }
 
@@ -68,6 +70,8 @@ function doPost(e) {
   let req = {};
   try { req = JSON.parse(e.postData.contents || '{}'); } catch (err) { return out_({ ok: false, error: '요청 형식 오류' }); }
   const a = req.action;
+  // 하나둘 수학 첫 화면의 피드백: 입력 코드 없이 받아서 메일로 보내요 (학생 정보는 받지 않음)
+  if (a === 'feedback') { try { return out_(withLock_(function () { return feedback_(req); })); } catch (err) { return out_({ ok: false, error: String(err).replace(/^Error: /, '') }); } }
   const isTeacher = String(req.pin || '') === String(TEACHER_PIN);
   const isInput = isTeacher || String(req.code || '') === String(INPUT_CODE);
   if (!isInput) return out_({ ok: false, error: '입력 코드가 맞지 않아요' });
@@ -87,6 +91,32 @@ function doPost(e) {
   }
 }
 
+const FEEDBACK_TO = 'mrssam@naver.com';
+function feedback_(x) {
+  const TYPES = ['오류', '수정보완', '기타'];
+  const type = TYPES.indexOf(x.type) >= 0 ? x.type : '';
+  const author = clean_(x.author, 40);
+  const text = String(x.text == null ? '' : x.text).replace(/\r/g, '').slice(0, 2000).trim();
+  if (!type) throw new Error('글의 종류를 골라 주세요');
+  if (!author) throw new Error('작성자를 적어 주세요');
+  if (text.length < 2) throw new Error('내용을 적어 주세요');
+  // 너무 많이 들어오면 잠시 막아요 (10분에 20건)
+  const cache = CacheService.getScriptCache();
+  const n = Number(cache.get('fb') || 0);
+  if (n >= 20) throw new Error('잠시 뒤에 다시 보내 주세요');
+  cache.put('fb', String(n + 1), 600);
+  const m = x.meta || {};
+  const meta = '단계: ' + clean_(m.stage, 20) + ' / 화면: ' + clean_(m.screen, 60) + ' / 주소: ' + clean_(m.url, 120) + '\n기기: ' + clean_(m.ua, 300);
+  sheet_('feedback').appendRow([new Date(), type, author, text, clean_(m.stage, 20), clean_(m.ua, 300)]);
+  MailApp.sendEmail({
+    to: FEEDBACK_TO,
+    subject: '[하나둘 수학 피드백] ' + type + ' - ' + author,
+    body: '종류: ' + type + '\n작성자: ' + author + '\n\n' + text + '\n\n----\n' + meta + '\n보낸 시각: ' + new Date().toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' }),
+    name: '하나둘 수학 피드백'
+  });
+  return { ok: true };
+}
+
 function out_(o) {
   return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
 }
@@ -96,7 +126,9 @@ function withLock_(fn) {
   try { return fn(); } finally { lock.releaseLock(); }
 }
 function sheet_(name) {
-  const s = ss_().getSheetByName(name);
+  const ss = ss_();
+  let s = ss.getSheetByName(name);
+  if (!s && SH[name]) { s = ss.insertSheet(name); s.appendRow(SH[name]); s.setFrozenRows(1); s.getRange(1, 1, 1, SH[name].length).setFontWeight('bold').setBackground('#FFF3C4'); }
   if (!s) throw new Error('setup 을 먼저 실행해 주세요');
   return s;
 }

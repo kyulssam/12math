@@ -922,6 +922,23 @@ button:focus-visible{outline:6px solid #3D7BFF!important;outline-offset:4px}
 #penCv{position:absolute;left:30px;top:136px;width:calc(100% - 60px);height:calc(100% - 162px);border-radius:44px;z-index:30;pointer-events:none;touch-action:none}
 #penCv.on{pointer-events:auto;cursor:crosshair}
 #penCv.erase{cursor:cell}
+.fbb{position:absolute;right:34px;top:28px;display:flex;align-items:center;gap:10px;background:#fff;border:4px solid var(--line);border-radius:999px;padding:12px 26px;font-size:30px;color:var(--ink);box-shadow:0 6px 0 var(--line)}
+.fbm{position:absolute;inset:0;z-index:60;background:rgba(34,34,59,.45);display:grid;place-items:center}
+.fbm[hidden]{display:none}
+.fbbox{width:900px;background:#fff;border-radius:40px;padding:34px 44px;display:flex;flex-direction:column;gap:16px;box-shadow:0 12px 0 rgba(0,0,0,.12)}
+.fbbox h2{margin:0;font-family:Jua,sans-serif;font-weight:400;font-size:44px;display:flex;align-items:center;gap:14px}
+.fbn{margin:0;font-size:22px;color:#5C5847}.fbn.small{font-size:19px}
+.fbrow{display:grid;grid-template-columns:140px 1fr;gap:16px;align-items:center}.fbtop{align-items:start}
+.fbl{font-size:26px}
+.fbk{display:flex;gap:12px}.fbk label{cursor:pointer}.fbk input{position:absolute;opacity:0;pointer-events:none}
+.fbk span{display:inline-block;font-size:26px;padding:10px 26px;border-radius:999px;border:4px solid var(--line);background:#fff}
+.fbk input:checked+span{background:var(--ink);color:#fff;border-color:var(--ink)}
+.fbk input:focus-visible+span{outline:5px solid #3D7BFF;outline-offset:3px}
+.fbbox input:not([type]),.fbbox textarea{font:inherit;font-size:24px;border:4px solid var(--line);border-radius:18px;padding:12px 16px;width:100%;box-sizing:border-box;font-family:inherit}
+.fbbox textarea{height:170px;resize:none}
+.fbmsg{margin:0;min-height:28px;font-size:22px;color:#C2410C}.fbmsg.ok{color:#1F7A58}.fbmsg a{color:#2558C9}
+.fbbtns{display:flex;justify-content:flex-end;gap:14px}
+.fbx,.fbs{font-size:28px;padding:14px 34px;border-radius:999px}.fbx{background:#fff;border:4px solid var(--line)}.fbs{background:var(--red);color:#fff;box-shadow:0 6px 0 #C94A2E}.fbs:disabled{opacity:.5}
 </style>
 </head>
 <body>
@@ -936,6 +953,23 @@ button:focus-visible{outline:6px solid #3D7BFF!important;outline-offset:4px}
     <h1>하나<span>둘</span> 수학</h1>
     <button id="go" aria-label="시작하기">시작</button>
   </div>
+  <button id="fbBtn" class="fbb"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/></svg><span>피드백</span></button>
+</section>
+
+<section id="fb" class="fbm" hidden>
+  <form class="fbbox" id="fbForm" novalidate>
+    <h2><svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/></svg> 피드백 보내기</h2>
+    <p class="fbn">하나둘 수학을 쓰면서 고칠 점이나 생각을 보내 주세요. 만든 선생님에게 바로 전해져요.</p>
+    <div class="fbrow"><span class="fbl">글의 종류</span><div class="fbk" role="radiogroup" aria-label="글의 종류">
+      <label><input type="radio" name="fbt" value="오류"><span>오류</span></label>
+      <label><input type="radio" name="fbt" value="수정보완"><span>수정보완</span></label>
+      <label><input type="radio" name="fbt" value="기타"><span>기타</span></label></div></div>
+    <label class="fbrow"><span class="fbl">작성자</span><input id="fbA" maxlength="40" placeholder="예: 청암학교 김OO 선생님" autocomplete="off"></label>
+    <label class="fbrow fbtop"><span class="fbl">내용</span><textarea id="fbT" maxlength="2000" placeholder="어느 놀이에서 무엇이 어떻게 되었는지 적어 주세요. 예: 둘 3단원 '부등호 읽기'에서 소리가 두 번 나와요"></textarea></label>
+    <p class="fbn small">학생 이름 등 개인정보는 적지 말아 주세요. 놀이 단계와 기기 종류는 오류 확인을 위해 함께 보내져요.</p>
+    <p id="fbMsg" class="fbmsg" role="status"></p>
+    <div class="fbbtns"><button type="button" id="fbClose" class="fbx">닫기</button><button type="submit" id="fbSend" class="fbs">보내기</button></div>
+  </form>
 </section>
 
 <section id="lvl" class="scr">
@@ -1084,6 +1118,21 @@ function penPos(){const b=$('#penBtn');if(!b)return;const bar=(innerHeight-720*S
   if(bar>=34){sz=Math.min(56,bar-6);top=(bar-sz)/2}else{sz=Math.max(30,36*SC);top=bar+3*SC}
   b.style.width=b.style.height=sz+'px';b.style.top=top+'px';b.style.right=(side+30*SC)+'px'}
 function penShow(on){const b=$('#penBtn');b.hidden=!on;if(on)penPos()}
+/* 피드백: 학교 Apps Script로 보내 mrssam@naver.com 메일로 전달 (학생 기록은 보내지 않아요). 안 되면 메일 앱으로 보내기 */
+const FB_API='https://script.google.com/macros/s/AKfycbypr9D2WudbN2g7JP-qMt10z5mZoPsnB94TkP6ixHmy_Pq0vnqyKrH981NlkX0EP2Sx/exec',FB_TO='mrssam@naver.com';
+function fbOpen(){const f=$('#fb');f.hidden=false;$('#fbMsg').textContent='';$('#fbMsg').className='fbmsg';$('#fbSend').disabled=false;try{const a=localStorage.getItem('hanadul-fb-author');if(a&&!$('#fbA').value)$('#fbA').value=a}catch(e){}setTimeout(()=>{const c=document.querySelector('#fb input[name=fbt]:checked')||document.querySelector('#fb input[name=fbt]');c&&c.focus()},50)}
+function fbClose(){$('#fb').hidden=true;$('#fbBtn').focus()}
+$('#fbBtn').onclick=()=>{sfx.tap();fbOpen()};$('#fbClose').onclick=fbClose;
+$('#fb').addEventListener('click',e=>{if(e.target.id==='fb')fbClose()});$('#fb').addEventListener('keydown',e=>{if(e.key==='Escape')fbClose()});
+$('#fbForm').onsubmit=async e=>{e.preventDefault();const m=$('#fbMsg');m.className='fbmsg';const t=(document.querySelector('#fb input[name=fbt]:checked')||{}).value,a=$('#fbA').value.trim(),x=$('#fbT').value.trim();
+  if(!t){m.textContent='글의 종류를 골라 주세요';return}if(!a){m.textContent='작성자를 적어 주세요';$('#fbA').focus();return}if(x.length<2){m.textContent='내용을 적어 주세요';$('#fbT').focus();return}
+  try{localStorage.setItem('hanadul-fb-author',a)}catch(e){}
+  const meta={stage:STG===2?'둘':'하나',screen:document.querySelector('.scr.on')?.id||'',url:location.href.slice(0,120),ua:navigator.userAgent.slice(0,300)};
+  const b=$('#fbSend');b.disabled=true;m.textContent='보내는 중이에요…';
+  const mail=`mailto:${FB_TO}?subject=${encodeURIComponent('[하나둘 수학 피드백] '+t+' - '+a)}&body=${encodeURIComponent(`종류: ${t}\n작성자: ${a}\n\n${x}\n\n----\n단계: ${meta.stage}\n기기: ${meta.ua}`)}`;
+  try{const r=await fetch(FB_API,{method:'POST',body:JSON.stringify({action:'feedback',type:t,author:a,text:x,meta})});const j=JSON.parse(await r.text());if(!j.ok)throw new Error(j.error||'');
+    m.className='fbmsg ok';m.textContent='보냈어요. 고맙습니다!';$('#fbT').value='';document.querySelectorAll('#fb input[name=fbt]').forEach(r=>r.checked=false);setTimeout(()=>{if(!$('#fb').hidden)fbClose()},1800)}
+  catch(err){b.disabled=false;m.innerHTML=`보내지 못했어요${err&&err.message&&!/JSON|fetch|network/i.test(err.message)?` (${String(err.message).replace(/</g,'&lt;')})`:''}. <a href="${mail}">메일 앱으로 보내기</a>`}};
 function startAct(a){penShow(true);G={a,r:0,tok:Math.random(),stars:0,lock:false,log:[],mx:0,t0:Date.now(),ctx:{dom:(($('#sec h2')||{}).innerText||'').trim(),tab:((($('#tabs .tab.on')||{}).innerText)||'').replace(/\s*\n\s*/g,' ').trim()}};show('play');$('#finish').classList.remove('on');$('#praise').classList.remove('on');round()}
 function round(){if(!G)return;penSet(0,true);if(G.r>G.log.length)G.log.push({wc:G.wc||0,mx:G.mx||0});G.mx=0;clearHint();G.tok=Math.random();G.lock=false;G.getter=null;G.wc=0;G.clue=null;board.innerHTML='';updProg();if(G.r>=(G.a.n||S.rounds))return finish();G.a.run(C,G.r,board)}
 function finish(){G.lock=true;recSave(true);sfx.win();const f=$('#finish');f.innerHTML=`<svg viewBox="0 0 200 200" aria-hidden="true"><path d="M70 120 50 190 75 178 88 200 100 135Z M130 120 150 190 125 178 112 200 100 135Z" fill="#FF6B4A"/><circle cx="100" cy="88" r="78" fill="#FFC21A" stroke="#B88200" stroke-width="8"/><path d="M100 38 113 72 150 74 121 96 131 132 100 112 69 132 79 96 50 74 87 72Z" fill="#fff"/></svg><h3>참 잘했어요!</h3><p>별을 ${G.stars}개 모았어요</p><div class="fbtn"><button id="again">한 번 더</button><button id="other">다른 놀이</button></div>${recOn()&&/\/12math\//.test(location.pathname)?'<a class="tolog" href="log/">📝 지원인력 기록장</a>':''}`;f.classList.add('on');say(`참 잘했어요! 별을 ${cnt(G.stars)} 개 모았어요`);$('#again').onclick=()=>startAct(G.a);$('#other').onclick=exitAct}
