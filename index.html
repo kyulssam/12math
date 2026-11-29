@@ -914,6 +914,13 @@ button:focus-visible{outline:6px solid #3D7BFF!important;outline-offset:4px}
 .n2box{color:#B8B2A0}
 .n2mean{gap:26px}.n2side{cursor:pointer}.n2side.right{border-color:var(--green);background:#EAFBF3}
 .n2eqbtn{margin-top:10px;font-size:34px;background:#fff;color:var(--ink);border:5px solid var(--line);box-shadow:0 6px 0 var(--line)}
+.penb{flex:none;width:84px;height:84px;border-radius:50%;background:#fff;border:4px solid var(--line);display:grid;place-items:center;box-shadow:0 6px 0 var(--line)}
+.penb svg{width:46px;height:46px}
+.penb.pen{background:#FFE3DC;border-color:#E5362A}
+.penb.erase{background:#E6EEFF;border-color:#3D7BFF}
+#penCv{position:absolute;left:30px;top:136px;width:calc(100% - 60px);height:calc(100% - 162px);border-radius:44px;z-index:30;pointer-events:none;touch-action:none}
+#penCv.on{pointer-events:auto;cursor:crosshair}
+#penCv.erase{cursor:cell}
 </style>
 </head>
 <body>
@@ -946,8 +953,9 @@ button:focus-visible{outline:6px solid #3D7BFF!important;outline-offset:4px}
 </section>
 
 <section id="play" class="scr">
-  <div class="ptop"><button class="back" id="playBack" aria-label="목록으로">←</button><button id="instr"><span id="itext"></span><span class="spk">🔊</span></button><div class="prog" id="prog"></div></div>
+  <div class="ptop"><button class="back" id="playBack" aria-label="목록으로">←</button><button id="instr"><span id="itext"></span><span class="spk">🔊</span></button><button id="penBtn" class="penb" aria-label="펜 (누를 때마다 펜 → 지우개 → 끄기)"></button><div class="prog" id="prog"></div></div>
   <div class="board" id="board"></div>
+  <canvas id="penCv" aria-hidden="true"></canvas>
   <div class="praise" id="praise"></div>
   <div class="finish" id="finish"></div>
 </section>
@@ -956,7 +964,7 @@ button:focus-visible{outline:6px solid #3D7BFF!important;outline-offset:4px}
   <div class="sbox">
     <h2>선생님 설정 <button id="setClose">닫기</button></h2>
     <div id="srows"></div>
-    <p class="snote">· 답을 1개로 하면 정답만 누를 수 있고 나머지는 흐리게 보여요. 원인-결과 경험부터 시작할 때 쓰세요.<br>· 도움 주는 방법: <b>단계별</b>은 기다리는 시간마다 ① 안내를 다시 읽어 주고 ② 정답이 반짝이고 ③ 손가락이 가리켜요. <b>바로 손가락</b>은 시간이 지나면 바로 손가락이 나와요. <b>틀렸을 때만</b>은 다른 것을 눌렀을 때만 손가락이 나와요.<br>· 틀린 뒤 혼자 다시: 틀려도 정한 횟수까지는 정답을 알려 주지 않고 안내만 다시 들려줘요. 그다음 틀리면 그림 단서(수 모형·수직선 등)를, 또 틀리면 정답 반짝임·손가락을 보여 줘요. <b>바로 도움</b>은 예전처럼 틀리면 바로 도움이 나와요. <b>선생님만</b>은 자동 도움이 없고, 선생님이 위쪽 별을 누르면 손가락이 나와요.<br>· 다음 문제로: <b>다음 단추</b>로 하면 학습 내용이 띄워진 채로 멈춰서 설명할 시간을 가질 수 있어요.<br>· 스위치·키보드: 스페이스나 엔터 키를 누르면 반짝이는 답이 눌러져요(부분 참여용).<br>· 학생 이름은 저장하지 않아요. <b>이 기기 학습 기록</b>을 남기면 놀이 이름·문항 수·혼자 맞힌 문항·도움 받은 문항·걸린 시간만 이 태블릿에 남고(14일), 인터넷으로 보내지 않아요. 지원인력이 같은 태블릿에서 <b>하나둘 기록장</b>을 열어 학생(별명)을 고르고 체크할 때 함께 보내요.</p>
+    <p class="snote">· 답을 1개로 하면 정답만 누를 수 있고 나머지는 흐리게 보여요. 원인-결과 경험부터 시작할 때 쓰세요.<br>· 도움 주는 방법: <b>단계별</b>은 기다리는 시간마다 ① 안내를 다시 읽어 주고 ② 정답이 반짝이고 ③ 손가락이 가리켜요. <b>바로 손가락</b>은 시간이 지나면 바로 손가락이 나와요. <b>틀렸을 때만</b>은 다른 것을 눌렀을 때만 손가락이 나와요.<br>· 틀린 뒤 혼자 다시: 틀려도 정한 횟수까지는 정답을 알려 주지 않고 안내만 다시 들려줘요. 그다음 틀리면 그림 단서(수 모형·수직선 등)를, 또 틀리면 정답 반짝임·손가락을 보여 줘요. <b>바로 도움</b>은 예전처럼 틀리면 바로 도움이 나와요. <b>선생님만</b>은 자동 도움이 없고, 선생님이 위쪽 별을 누르면 손가락이 나와요.<br>· 다음 문제로: <b>다음 단추</b>로 하면 학습 내용이 띄워진 채로 멈춰서 설명할 시간을 가질 수 있어요.<br>· 펜(✏️ 단추): 한 번 누르면 빨간 펜으로 화면에 그려 설명할 수 있고(답은 눌리지 않아요), 한 번 더 누르면 지우개, 또 누르면 꺼져서 다시 답을 고를 수 있어요. 다음 문제로 넘어가면 그림은 지워지고 펜은 꺼져요.<br>· 스위치·키보드: 스페이스나 엔터 키를 누르면 반짝이는 답이 눌러져요(부분 참여용).<br>· 학생 이름은 저장하지 않아요. <b>이 기기 학습 기록</b>을 남기면 놀이 이름·문항 수·혼자 맞힌 문항·도움 받은 문항·걸린 시간만 이 태블릿에 남고(14일), 인터넷으로 보내지 않아요. 지원인력이 같은 태블릿에서 <b>하나둘 기록장</b>을 열어 학생(별명)을 고르고 체크할 때 함께 보내요.</p>
   </div>
 </div>
 </div>
@@ -1052,13 +1060,25 @@ function recSave(done){if(!G||G.saved||!recOn())return;G.saved=1;const L=G.log;i
   const e={id:'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),t:Date.now(),stage:STG===2?'둘':'하나',dom:G.ctx.dom,tab:G.ctx.tab,act:G.a.t,aid:(STG===2&&G.a.id2)||G.a.id||'',code:G.a.code,lv:STG===2?['하','중','상'][S.lv||0]:'',prompt:S.prompt,opt:S.opt,
     n:L.length,indep:L.filter(x=>!x.wc&&x.mx<2).length,helped:L.filter(x=>x.mx>=2).length,miss:L.reduce((a,x)=>a+x.wc,0),sec:Math.round((Date.now()-G.t0)/1000),done:!!done};
   const all=recLoad().filter(x=>x.t>cut);all.push(e);try{localStorage.setItem(RKEY,JSON.stringify(all.slice(-200)))}catch(x){}}
+/* 펜: 누를 때마다 펜 → 지우개 → 끄기. 켜져 있는 동안은 그림만 그려지고 답은 눌리지 않아요. 다음 문제로 가면 지워지고 꺼져요 */
+const PEN_SVG=['<svg viewBox="0 0 24 24" fill="none" stroke="#22223B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/></svg>','<svg viewBox="0 0 24 24" fill="none" stroke="#E5362A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/></svg>','<svg viewBox="0 0 24 24" fill="none" stroke="#3D7BFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 20h12"/><path d="M5 15l8-8 6 6-6 6H9z"/><path d="M9 11l6 6"/></svg>'];
+let PEN=0;const penCv=$('#penCv'),penCtx=penCv.getContext('2d');
+function penFit(){const w=penCv.offsetWidth,h=penCv.offsetHeight;if(penCv.width!==w*2||penCv.height!==h*2){penCv.width=w*2;penCv.height=h*2}}
+function penSet(m,clear){PEN=m;if(clear){penFit();penCtx.clearRect(0,0,penCv.width,penCv.height)}penCv.classList.toggle('on',m>0);penCv.classList.toggle('erase',m===2);const b=$('#penBtn');b.innerHTML=PEN_SVG[m];b.className='penb'+(m===1?' pen':m===2?' erase':'');b.setAttribute('aria-pressed',m>0?'true':'false');if(m)clearHint()}
+$('#penBtn').onclick=()=>{sfx.tap();if(PEN===0)penFit();penSet((PEN+1)%3)};
+(()=>{let down=false,lx=0,ly=0;const pt=e=>{const r=penCv.getBoundingClientRect();return[(e.clientX-r.left)*penCv.width/r.width,(e.clientY-r.top)*penCv.height/r.height]};
+  const line=(x,y)=>{penCtx.globalCompositeOperation=PEN===2?'destination-out':'source-over';penCtx.strokeStyle='#E5362A';penCtx.lineWidth=PEN===2?70:10;penCtx.lineCap='round';penCtx.lineJoin='round';penCtx.beginPath();penCtx.moveTo(lx,ly);penCtx.lineTo(x,y);penCtx.stroke();lx=x;ly=y};
+  penCv.addEventListener('pointerdown',e=>{if(!PEN)return;e.preventDefault();down=true;try{penCv.setPointerCapture(e.pointerId)}catch(x){}[lx,ly]=pt(e);line(lx+.1,ly+.1)});
+  penCv.addEventListener('pointermove',e=>{if(!down||!PEN)return;e.preventDefault();const[x,y]=pt(e);line(x,y)});
+  ['pointerup','pointercancel','pointerleave'].forEach(t=>penCv.addEventListener(t,()=>{down=false}))})();
+penSet(0);
 function startAct(a){G={a,r:0,tok:Math.random(),stars:0,lock:false,log:[],mx:0,t0:Date.now(),ctx:{dom:(($('#sec h2')||{}).innerText||'').trim(),tab:((($('#tabs .tab.on')||{}).innerText)||'').replace(/\s*\n\s*/g,' ').trim()}};show('play');$('#finish').classList.remove('on');$('#praise').classList.remove('on');round()}
-function round(){if(!G)return;if(G.r>G.log.length)G.log.push({wc:G.wc||0,mx:G.mx||0});G.mx=0;clearHint();G.tok=Math.random();G.lock=false;G.getter=null;G.wc=0;G.clue=null;board.innerHTML='';updProg();if(G.r>=(G.a.n||S.rounds))return finish();G.a.run(C,G.r,board)}
+function round(){if(!G)return;penSet(0,true);if(G.r>G.log.length)G.log.push({wc:G.wc||0,mx:G.mx||0});G.mx=0;clearHint();G.tok=Math.random();G.lock=false;G.getter=null;G.wc=0;G.clue=null;board.innerHTML='';updProg();if(G.r>=(G.a.n||S.rounds))return finish();G.a.run(C,G.r,board)}
 function finish(){G.lock=true;recSave(true);sfx.win();const f=$('#finish');f.innerHTML=`<svg viewBox="0 0 200 200" aria-hidden="true"><path d="M70 120 50 190 75 178 88 200 100 135Z M130 120 150 190 125 178 112 200 100 135Z" fill="#FF6B4A"/><circle cx="100" cy="88" r="78" fill="#FFC21A" stroke="#B88200" stroke-width="8"/><path d="M100 38 113 72 150 74 121 96 131 132 100 112 69 132 79 96 50 74 87 72Z" fill="#fff"/></svg><h3>참 잘했어요!</h3><p>별을 ${G.stars}개 모았어요</p><div class="fbtn"><button id="again">한 번 더</button><button id="other">다른 놀이</button></div>${recOn()&&/\/12math\//.test(location.pathname)?'<a class="tolog" href="log/">📝 지원인력 기록장</a>':''}`;f.classList.add('on');say(`참 잘했어요! 별을 ${cnt(G.stars)} 개 모았어요`);$('#again').onclick=()=>startAct(G.a);$('#other').onclick=exitAct}
-function exitAct(){if(G){if(!G.saved&&G.log.length)recSave(false);clearHint();G.tok=null}G=null;try{speechSynthesis.cancel()}catch(e){}board.innerHTML='';show('sec')}
+function exitAct(){penSet(0,true);if(G){if(!G.saved&&G.log.length)recSave(false);clearHint();G.tok=null}G=null;try{speechSynthesis.cancel()}catch(e){}board.innerHTML='';show('sec')}
 $('#playBack').onclick=exitAct;
 $('#instr').onclick=()=>{if(G){say(G.say);C.poke()}};
-addEventListener('keydown',e=>{if(!G||!$('#play').classList.contains('on'))return;if(e.key===' '||e.key==='Enter'){const fe=document.activeElement;if(fe&&fe!==document.body&&fe.tagName==='BUTTON'&&board.contains(fe)&&fe.matches(':focus-visible'))return;e.preventDefault();if($('#finish').classList.contains('on'))return;const nq=document.getElementById('nextq');if(nq){nq.click();return}const h=board.querySelector('.hint,.glow');if(h)h.click();else showHint(3)}});
+addEventListener('keydown',e=>{if(!G||!$('#play').classList.contains('on')||PEN)return;if(e.key===' '||e.key==='Enter'){const fe=document.activeElement;if(fe&&fe!==document.body&&fe.tagName==='BUTTON'&&board.contains(fe)&&fe.matches(':focus-visible'))return;e.preventDefault();if($('#finish').classList.contains('on'))return;const nq=document.getElementById('nextq');if(nq){nq.click();return}const h=board.querySelector('.hint,.glow');if(h)h.click();else showHint(3)}});
 $('#prog').onclick=()=>{if(G&&!G.lock)showHint(3)};
 
 /* ================= 놀이들 ================= */
