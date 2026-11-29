@@ -2083,7 +2083,7 @@ function sayCmp(c,r,b){const L=LV();let[a,b2]=cmpPair(L===0?0:1,r);if(L===2&&r%4
   G.clue=()=>{el('div','n2note','수직선에서 오른쪽에 있을수록 큰 수예요',b);sfx.ding()};
   c.choice(opts.map(x=>({h:`<b class="n9ch">${x}</b>`,ok:x===ans})),box,{cls:'n2wons',order:1,onok:()=>{slot.textContent=ans;slot.classList.remove('q');slot.classList.add('in');sfx.pop();c.wait(500,()=>{const pos=(p,q)=>p>q?'뒤에 있어서 커요':'앞에 있어서 작아요';const T=(p,q)=>`${p}${bat(sino(p))?'은':'는'} ${q}보다 수직선에서 ${pos(p,q)}`,V=(p,q)=>`${jn(p,'은','는')} ${sino(q)}보다 수직선에서 ${pos(p,q)}`;
     if(a===b2)c.win2(`${a}${bat(sino(a))?'와':'과'} ${b2}는 수직선에서 같은 자리에 있어서 같아요`.replace(`${a}${bat(sino(a))?'와':'과'}`,`${a}${bat(sino(a))?'과':'와'}`),`${sino(a)}${bat(sino(a))?'과':'와'} ${sino(b2)}는 수직선에서 같은 자리에 있어서 같아요`);
-    else c.win2(`${T(a,b2)}. ${T(b2,a)}`,`${V(a,b2)}. ${V(b2,a)}`)})}})}
+    else c.win2(T(a,b2),`${V(a,b2)}. ${V(b2,a)}`)})}})}
 function symMean(c,r,b){const L=LV();const eq=L===2&&r%3===2;const s=eq?'=':r%2?'<':'>';
   const w=el('div','n2ineq',null,b);el('div','n2v n2box','□',w);el('div','n2slot in',symH(s,L===0),w);el('div','n2v n2box','□',w);
   const ans=s==='>'?'왼쪽 수가 커요':s==='<'?'오른쪽 수가 커요':'두 수가 같아요';const opts=L===2?['왼쪽 수가 커요','오른쪽 수가 커요','두 수가 같아요']:['왼쪽 수가 커요','오른쪽 수가 커요'];
