@@ -610,8 +610,9 @@ div.cd{height:58px;border-radius:12px;background:#F7F4EC;font-size:28px;display:
 .glow{animation:glow 1.1s ease-in-out infinite!important;z-index:6}
 #instr.ibump{animation:ibump .5s ease}
 @keyframes ibump{40%{transform:scale(1.04)}}
-.learn{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:20;display:flex;align-items:center;gap:22px;background:#FFF3C4;border:5px solid #FFC21A;border-radius:30px;padding:10px 34px;box-shadow:0 8px 0 rgba(0,0,0,.08);animation:lpop .45s cubic-bezier(.3,1.5,.5,1);white-space:nowrap;max-width:1160px}
-.learn b{font-weight:400;font-size:46px;line-height:1.15;white-space:nowrap}
+.learn{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:20;display:flex;align-items:center;gap:22px;background:#FFF3C4;border:5px solid #FFC21A;border-radius:30px;padding:10px 34px;box-shadow:0 8px 0 rgba(0,0,0,.08);animation:lpop .45s cubic-bezier(.3,1.5,.5,1);white-space:normal;width:max-content;max-width:1160px;box-sizing:border-box}
+.learn b{font-weight:400;font-size:46px;line-height:1.15;white-space:normal;text-align:center;word-break:keep-all}
+.learn.long b{font-size:36px}
 @keyframes lpop{0%{opacity:0;transform:translate(-50%,30px)}100%{opacity:1;transform:translate(-50%,0)}}
 .prog{cursor:pointer}
 .lock{pointer-events:none}
@@ -1032,10 +1033,10 @@ const C={
   win(msg,sp){if(G.lock)return;G.lock=true;clearHint();const k=G.tok;const text=msg||sp||'';const line=sp||msg||'';const alive=()=>G&&G.tok===k;
     const go=()=>{if(alive()){G.r++;round()}};
     const cheer=()=>{if(!alive())return;sfx.win();G.stars++;updProgDone();const pw=pick(PR);praise(null,pw);say(pw);setTimeout(()=>{if(!alive())return;if(S.adv==='teacher')nextBtn(go);else setTimeout(go,900)},1300)};
-    if(text){sfx.ok();const L=el('div','learn',`<b>${text}</b>`,board);say(line,()=>setTimeout(cheer,300))}else cheer()},
+    if(text){sfx.ok();const L=el('div','learn'+(String(text).replace(/<[^>]*>/g,'').length>24?' long':''),`<b>${text}</b>`,board);say(line,()=>setTimeout(cheer,300))}else cheer()},
   win2(msg,sp){if(G.lock)return;G.lock=true;clearHint();const k=G.tok;const alive=()=>G&&G.tok===k;const go=()=>{if(alive()){G.r++;round()}};
     sfx.win();G.stars++;updProgDone();const pw=pick(PR);praise(null,pw);
-    say(pw,()=>setTimeout(()=>{if(!alive())return;el('div','learn',`<b>${msg}</b>`,board);sfx.ok();say(sp||msg,()=>{if(!alive())return;if(S.adv==='teacher')nextBtn(go);else setTimeout(go,900)})},300))},
+    say(pw,()=>setTimeout(()=>{if(!alive())return;el('div','learn'+(String(msg).replace(/<[^>]*>/g,'').length>24?' long':''),`<b>${msg}</b>`,board);sfx.ok();say(sp||msg,()=>{if(!alive())return;if(S.adv==='teacher')nextBtn(go);else setTimeout(go,900)})},300))},
   choice(opts,box,cfg){cfg=cfg||{};const right=opts.filter(o=>o.ok),wrong=shuf(opts.filter(o=>!o.ok));const nd=S.opt===1?1:S.opt-1;let list=cfg.keep?[...right,...wrong.map(o=>Object.assign({},o,{lk:S.opt===1}))]:[...right,...wrong.slice(0,nd).map(o=>Object.assign({},o,{dim:S.opt===1}))];if(!cfg.order)list=shuf(list);else list.sort((a,b)=>opts.findIndex(o=>o.h===a.h)-opts.findIndex(o=>o.h===b.h));const row=el('div','opts '+(cfg.cls||''),null,box);let tgt=null;list.forEach(o=>{const b=el('button','opt'+(o.dim?' dim':'')+(o.lk?' lock':''),o.h,row);if(o.ok)tgt=b;b.onclick=()=>{if(G.lock||o.dim||o.lk)return;if(o.ok){if(cfg.onok){if(row.done)return;row.done=1;b.classList.add('right');clearHint();cfg.onok(b)}else{b.classList.add('right');C.win(o.msg,o.sp)}}else{b.classList.add('nope');C.miss(b);setTimeout(()=>b.classList.remove('nope'),900)}}});C.arm(()=>tgt);return row}
 };
 function updProgDone(){const b=$('#prog').children[G.r];if(b)b.classList.add('f')}
