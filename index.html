@@ -914,8 +914,9 @@ button:focus-visible{outline:6px solid #3D7BFF!important;outline-offset:4px}
 .n2box{color:#B8B2A0}
 .n2mean{gap:26px}.n2side{cursor:pointer}.n2side.right{border-color:var(--green);background:#EAFBF3}
 .n2eqbtn{margin-top:10px;font-size:34px;background:#fff;color:var(--ink);border:5px solid var(--line);box-shadow:0 6px 0 var(--line)}
-.penb{flex:none;width:84px;height:84px;border-radius:50%;background:#fff;border:4px solid var(--line);display:grid;place-items:center;box-shadow:0 6px 0 var(--line)}
-.penb svg{width:46px;height:46px}
+.penb{position:fixed;z-index:50;border-radius:50%;background:#fff;border:3px solid var(--line);display:grid;place-items:center;padding:0;box-shadow:0 3px 0 var(--line)}
+.penb[hidden]{display:none}
+.penb svg{width:62%;height:62%}
 .penb.pen{background:#FFE3DC;border-color:#E5362A}
 .penb.erase{background:#E6EEFF;border-color:#3D7BFF}
 #penCv{position:absolute;left:30px;top:136px;width:calc(100% - 60px);height:calc(100% - 162px);border-radius:44px;z-index:30;pointer-events:none;touch-action:none}
@@ -953,7 +954,7 @@ button:focus-visible{outline:6px solid #3D7BFF!important;outline-offset:4px}
 </section>
 
 <section id="play" class="scr">
-  <div class="ptop"><button class="back" id="playBack" aria-label="목록으로">←</button><button id="instr"><span id="itext"></span><span class="spk">🔊</span></button><button id="penBtn" class="penb" aria-label="펜 (누를 때마다 펜 → 지우개 → 끄기)"></button><div class="prog" id="prog"></div></div>
+  <div class="ptop"><button class="back" id="playBack" aria-label="목록으로">←</button><button id="instr"><span id="itext"></span><span class="spk">🔊</span></button><div class="prog" id="prog"></div></div>
   <div class="board" id="board"></div>
   <canvas id="penCv" aria-hidden="true"></canvas>
   <div class="praise" id="praise"></div>
@@ -968,6 +969,7 @@ button:focus-visible{outline:6px solid #3D7BFF!important;outline-offset:4px}
   </div>
 </div>
 </div>
+<button id="penBtn" class="penb" aria-label="펜 (누를 때마다 펜 → 지우개 → 끄기)" hidden></button>
 <div id="port"><div class="ph"></div><div>기기를 가로로 돌려 주세요</div></div>
 
 <script>
@@ -975,7 +977,7 @@ button:focus-visible{outline:6px solid #3D7BFF!important;outline-offset:4px}
 const $=s=>document.querySelector(s);
 const stage=$('#stage');
 let SC=1;
-function fit(){SC=Math.min(innerWidth/1280,innerHeight/720);stage.style.transform=`translate(-50%,-50%) scale(${SC})`;let coarse=false;try{coarse=matchMedia('(pointer:coarse)').matches}catch(e){}$('#port').classList.toggle('on',coarse&&innerHeight>innerWidth*1.05)}
+function fit(){SC=Math.min(innerWidth/1280,innerHeight/720);stage.style.transform=`translate(-50%,-50%) scale(${SC})`;if(typeof penPos==='function')penPos();let coarse=false;try{coarse=matchMedia('(pointer:coarse)').matches}catch(e){}$('#port').classList.toggle('on',coarse&&innerHeight>innerWidth*1.05)}
 addEventListener('resize',fit);fit();
 
 /* ---------- 설정 ---------- */
@@ -1028,8 +1030,13 @@ function show(id){document.querySelectorAll('.scr').forEach(s=>s.classList.toggl
 function clearHint(){if(G&&G.ht)clearTimeout(G.ht);document.querySelectorAll('.hint,.glow').forEach(e=>e.classList.remove('hint','glow'))}
 function applyLvl(){if(!G||G.lock)return;G.mx=Math.max(G.mx||0,G.lvl||0);document.querySelectorAll('.hint,.glow').forEach(x=>x.classList.remove('hint','glow'));say(G.say);const ib=$('#instr');ib.classList.remove('ibump');void ib.offsetWidth;ib.classList.add('ibump');if(G.lvl<2)return;const e=G.getter&&G.getter();if(e)e.classList.add(G.lvl>=3?'hint':'glow')}
 function showHint(lv){if(!G||G.lock)return;G.lvl=lv||3;applyLvl()}
+/* 제목이 두 줄이 되면 말이 끊기는 자리(…고 / …서 / …면 / 문장 끝)에서 나눠요 */
+function brkTitle(t){const it=$('#itext');const lh=parseFloat(getComputedStyle(it).fontSize)*1.1;if(it.offsetHeight<lh*1.5)return;
+  const w=t.split(' ');if(w.length<2)return;const tot=t.length;let best=-1,bs=1e9,acc=0;
+  for(let i=0;i<w.length-1;i++){acc+=w[i].length+1;const good=/([고서면며데만]|[.,?!])$/.test(w[i]);const d=Math.abs(acc-tot/2)+(good?0:tot*0.35);if(d<bs){bs=d;best=i}}
+  const esc=x=>x.replace(/&/g,'&amp;').replace(/</g,'&lt;');it.innerHTML=esc(w.slice(0,best+1).join(' '))+'<br>'+esc(w.slice(best+1).join(' '))}
 const C={
-  ask(t,sp){$('#itext').textContent=t;$('#instr').classList.toggle('long',t.length>24);G.say=sp||t;say(G.say)},
+  ask(t,sp){$('#itext').textContent=t;$('#instr').classList.toggle('long',t.length>24);brkTitle(t);G.say=sp||t;say(G.say)},
   arm(fn){G.getter=fn;C.poke()},
   poke(){clearHint();if(!G||G.lock)return;G.lvl=0;const P=S.prompt;if(P==='teacher')return;const k=G.tok;const step=()=>{if(!G||G.tok!==k||G.lock)return;G.lvl=P==='finger'?3:G.lvl+1;applyLvl();if(P==='step'&&G.lvl<3)G.ht=setTimeout(step,S.hint*1000)};G.ht=setTimeout(step,S.hint*1000)},
   hit(e){sfx.tap();if(e){e.classList.remove('bump');void e.offsetWidth;e.classList.add('bump')}C.poke()},
@@ -1072,10 +1079,15 @@ $('#penBtn').onclick=()=>{sfx.tap();if(PEN===0)penFit();penSet((PEN+1)%3)};
   penCv.addEventListener('pointermove',e=>{if(!down||!PEN)return;e.preventDefault();const[x,y]=pt(e);line(x,y)});
   ['pointerup','pointercancel','pointerleave'].forEach(t=>penCv.addEventListener(t,()=>{down=false}))})();
 penSet(0);
-function startAct(a){G={a,r:0,tok:Math.random(),stars:0,lock:false,log:[],mx:0,t0:Date.now(),ctx:{dom:(($('#sec h2')||{}).innerText||'').trim(),tab:((($('#tabs .tab.on')||{}).innerText)||'').replace(/\s*\n\s*/g,' ').trim()}};show('play');$('#finish').classList.remove('on');$('#praise').classList.remove('on');round()}
+/* 연필 단추 자리: 화면 위쪽 노란 여백이 있으면 그 여백 오른쪽 끝, 여백이 좁으면 무대 오른쪽 위 모서리(별 위) */
+function penPos(){const b=$('#penBtn');if(!b)return;const bar=(innerHeight-720*SC)/2,side=(innerWidth-1280*SC)/2;let sz,top;
+  if(bar>=34){sz=Math.min(56,bar-6);top=(bar-sz)/2}else{sz=Math.max(30,36*SC);top=bar+3*SC}
+  b.style.width=b.style.height=sz+'px';b.style.top=top+'px';b.style.right=(side+30*SC)+'px'}
+function penShow(on){const b=$('#penBtn');b.hidden=!on;if(on)penPos()}
+function startAct(a){penShow(true);G={a,r:0,tok:Math.random(),stars:0,lock:false,log:[],mx:0,t0:Date.now(),ctx:{dom:(($('#sec h2')||{}).innerText||'').trim(),tab:((($('#tabs .tab.on')||{}).innerText)||'').replace(/\s*\n\s*/g,' ').trim()}};show('play');$('#finish').classList.remove('on');$('#praise').classList.remove('on');round()}
 function round(){if(!G)return;penSet(0,true);if(G.r>G.log.length)G.log.push({wc:G.wc||0,mx:G.mx||0});G.mx=0;clearHint();G.tok=Math.random();G.lock=false;G.getter=null;G.wc=0;G.clue=null;board.innerHTML='';updProg();if(G.r>=(G.a.n||S.rounds))return finish();G.a.run(C,G.r,board)}
 function finish(){G.lock=true;recSave(true);sfx.win();const f=$('#finish');f.innerHTML=`<svg viewBox="0 0 200 200" aria-hidden="true"><path d="M70 120 50 190 75 178 88 200 100 135Z M130 120 150 190 125 178 112 200 100 135Z" fill="#FF6B4A"/><circle cx="100" cy="88" r="78" fill="#FFC21A" stroke="#B88200" stroke-width="8"/><path d="M100 38 113 72 150 74 121 96 131 132 100 112 69 132 79 96 50 74 87 72Z" fill="#fff"/></svg><h3>참 잘했어요!</h3><p>별을 ${G.stars}개 모았어요</p><div class="fbtn"><button id="again">한 번 더</button><button id="other">다른 놀이</button></div>${recOn()&&/\/12math\//.test(location.pathname)?'<a class="tolog" href="log/">📝 지원인력 기록장</a>':''}`;f.classList.add('on');say(`참 잘했어요! 별을 ${cnt(G.stars)} 개 모았어요`);$('#again').onclick=()=>startAct(G.a);$('#other').onclick=exitAct}
-function exitAct(){penSet(0,true);if(G){if(!G.saved&&G.log.length)recSave(false);clearHint();G.tok=null}G=null;try{speechSynthesis.cancel()}catch(e){}board.innerHTML='';show('sec')}
+function exitAct(){penSet(0,true);penShow(false);if(G){if(!G.saved&&G.log.length)recSave(false);clearHint();G.tok=null}G=null;try{speechSynthesis.cancel()}catch(e){}board.innerHTML='';show('sec')}
 $('#playBack').onclick=exitAct;
 $('#instr').onclick=()=>{if(G){say(G.say);C.poke()}};
 addEventListener('keydown',e=>{if(!G||!$('#play').classList.contains('on')||PEN)return;if(e.key===' '||e.key==='Enter'){const fe=document.activeElement;if(fe&&fe!==document.body&&fe.tagName==='BUTTON'&&board.contains(fe)&&fe.matches(':focus-visible'))return;e.preventDefault();if($('#finish').classList.contains('on'))return;const nq=document.getElementById('nextq');if(nq){nq.click();return}const h=board.querySelector('.hint,.glow');if(h)h.click();else showHint(3)}});
