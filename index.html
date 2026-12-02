@@ -939,6 +939,35 @@ button:focus-visible{outline:6px solid #3D7BFF!important;outline-offset:4px}
 .fbmsg{margin:0;min-height:28px;font-size:22px;color:#C2410C}.fbmsg.ok{color:#1F7A58}.fbmsg a{color:#2558C9}
 .fbbtns{display:flex;justify-content:flex-end;gap:14px}
 .fbx,.fbs{font-size:28px;padding:14px 34px;border-radius:999px}.fbx{background:#fff;border:4px solid var(--line)}.fbs{background:var(--red);color:#fff;box-shadow:0 6px 0 #C94A2E}.fbs:disabled{opacity:.5}
+.tl{display:flex;align-items:center;gap:40px}
+.tln{font-size:150px;line-height:1;font-family:Jua,sans-serif;min-width:230px;text-align:right}.tln .fade1{color:#B8B2A0}
+.tlb{min-height:150px;display:flex;align-items:flex-end;justify-content:center}
+.tb{display:flex;align-items:flex-end;gap:8px}
+.tb .rod{display:block;width:20px;height:140px;border-radius:5px;background:repeating-linear-gradient(#E5362A 0 12px,#B42318 12px 14px);box-shadow:inset 0 0 0 2px #B42318}
+.tb .rin{animation:rin .5s ease}.tb .rout{animation:rout .7s ease forwards}
+@keyframes rin{0%{transform:translateY(-120px);opacity:0}100%{transform:none;opacity:1}}@keyframes rout{to{transform:translateY(-120px);opacity:0}}
+.tb .ones{display:grid;grid-template-columns:repeat(2,20px);gap:4px;margin-left:10px;align-content:end}
+.tb .one{display:block;width:20px;height:20px;border-radius:4px;background:#22B07D;box-shadow:inset 0 0 0 2px #168A60}
+.tb0{font-size:30px;color:var(--mut)}
+.tlc{display:flex;flex-direction:column;gap:18px}
+.tlbtn{display:flex;align-items:center;gap:12px;font-size:30px;background:#fff;border:5px solid var(--line);border-radius:26px;padding:12px 24px;box-shadow:0 6px 0 var(--line)}.tlbtn svg{width:44px;height:44px;color:#E5362A}.tlbtn:disabled{opacity:.3}
+.dial{display:flex;gap:18px;align-items:center}
+.dcard{width:160px;height:230px;border-radius:26px;background:#FFF8E1;border:6px solid #E5362A;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:6px}
+.dcard.lock{border-color:#B8B2A0;background:#F2EFE6;justify-content:center;gap:6px}.dcard.lock .dv{color:#8C8775}.dlk svg{width:44px;height:44px;color:#8C8775}
+.dv{font-size:120px;font-family:Jua,sans-serif;line-height:1}.dv.blank{width:110px;height:110px;border:4px dashed #E5362A;border-radius:18px}
+.dar{width:120px;height:58px;border-radius:16px;background:#fff;border:4px solid var(--line);color:#E5362A}.dar svg{width:40px;height:40px}
+.n2grid.sm{grid-template-columns:repeat(10,74px)}.n2grid.sm .n2gc{height:58px;font-size:28px;display:grid;place-items:center;position:relative}
+.hx{display:grid;grid-template-columns:repeat(3,130px);grid-template-rows:repeat(3,110px);gap:8px}
+.hxc{display:grid;place-items:center;font-size:56px;border-radius:20px;background:#FFF8E1;border:5px solid var(--line)}.hxc.mid{background:#FFD86B;border-color:#F0A500;box-shadow:0 0 0 6px rgba(255,194,26,.35)}
+.hxc.q{color:#B8B2A0}.hxc.now{border-color:#3D7BFF;background:#EEF3FF}.hxc.ok{color:var(--ink);background:#EAFBF3;border-color:var(--green)}
+.hxq{display:flex;gap:8px;min-height:56px}.hxq .hxs{font-size:30px;padding:6px 14px;border-radius:12px;background:#eee;opacity:.25;transition:.2s}.hxq .hxs.on{opacity:1;background:#FFF3C4}.hxq .hxs.me{background:#FFD86B}
+.pond{position:relative;display:flex;gap:34px;align-items:center;padding:70px 40px 20px;background:linear-gradient(#D6F0FF,#B8E3FF);border-radius:40px}
+.stone{width:140px;height:96px;border-radius:50%;background:#9AA5B1;color:#fff;display:grid;place-items:center;font-size:48px;box-shadow:0 8px 0 #6B7785}.stone.q{background:#C9D1DA;color:var(--ink)}.stone.ok{background:var(--green)}
+.frog{position:absolute;font-size:60px;transition:left .5s ease,top .5s ease}
+.drow{display:flex;gap:50px;align-items:center}
+.lrow{display:flex;align-items:center;gap:24px}.lrow .n2big{margin:0}
+.lifepic{font-size:90px;line-height:1}
+.n2note.why{background:#FFE3DC;font-size:28px}
 </style>
 </head>
 <body>
@@ -1016,7 +1045,7 @@ addEventListener('resize',fit);fit();
 
 /* ---------- 설정 ---------- */
 const DEF={voice:true,sfx:true,opt:2,hint:5,prompt:'step',retry:1,adv:'auto',rounds:5,obj:'🍎'};const S=Object.assign({},DEF);
-const DEF2=Object.assign({},DEF,{opt:3,prompt:'wrong',hint:10,rounds:8,lv:0});
+const DEF2=Object.assign({},DEF,{opt:3,prompt:'wrong',hint:10,rounds:8,lv:0,r10:100});
 let STG=1;try{STG=+localStorage.getItem('hanadul-stage')===2?2:1}catch(e){}
 const SKEY=()=>STG===2?'hanadul-math2':'hanadul-math';
 function loadS(){Object.keys(S).forEach(k=>delete S[k]);Object.assign(S,STG===2?DEF2:DEF);try{Object.assign(S,JSON.parse(localStorage.getItem(SKEY())||'{}'))}catch(e){}if(S.hint===0){S.prompt='teacher';S.hint=5}if(S.hint===8)S.hint=10}
@@ -1076,7 +1105,7 @@ const C={
   hit(e){sfx.tap();if(e){e.classList.remove('bump');void e.offsetWidth;e.classList.add('bump')}C.poke()},
   miss(e){sfx.soft();if(G)G.wc=(G.wc||0)+1;if(e){e.classList.remove('shake');void e.offsetWidth;e.classList.add('shake')}clearHint();if(!G)return;const P=S.prompt;const R=S.retry==null?1:S.retry;const k=G.tok;
     /* 틀린 뒤 혼자 다시: 정한 횟수까지는 정답을 알려 주지 않고 안내만 다시 들려줘요 */
-    if(G.wc<=R){setTimeout(()=>{if(G&&G.tok===k&&!G.lock){say('다시 해 볼까요? '+G.say);const ib=$('#instr');ib.classList.remove('ibump');void ib.offsetWidth;ib.classList.add('ibump');if(P!=='teacher')C.poke()}},650);return}
+    if(G.wc<=R){setTimeout(()=>{if(G&&G.tok===k&&!G.lock){say((G.why?G.why+'. ':'')+'다시 해 볼까요? '+G.say);G.why=null;const ib=$('#instr');ib.classList.remove('ibump');void ib.offsetWidth;ib.classList.add('ibump');if(P!=='teacher')C.poke()}},650);return}
     if(G.wc===R+1&&G.clue){const f=G.clue;G.clue=null;try{f()}catch(x){}if(P!=='teacher')C.poke();return}
     if(P==='teacher')return;const lv=P==='step'?Math.min(3,Math.max(2,(G.lvl||0)+1)):3;setTimeout(()=>{if(G&&G.tok===k)showHint(lv)},650)},
   done(){if(G.lock)return;G.lock=true;clearHint();sfx.win();G.stars++;G.r++;round()},
@@ -2186,6 +2215,106 @@ function symRead(c,r,b){const L=LV();let[a,b2]=cmpPair(L===0?0:1,r);if(L===2&&r%
   c.choice(opts.map(x=>({h:`<b class="n9ch">${x}</b>`,ok:x===ans})),box,{cls:'n2wons',order:1,onok:()=>c.wait(400,()=>c.win2(`${a} ${s} ${b2} → ${ans}`,cmpSay(a,b2)))})}
 function lineSym(c,r,b){const L=LV();let[a,b2]=cmpPair(L===0?0:1,r);if(L===2&&r%4===3)b2=a;cmpMarks(b,L,a,b2);
   c.ask('수직선을 보고 알맞은 기호를 넣어요');ineq(c,b,a,b2,{gat:L<2,eq:L===2});const w=b.querySelector('.n2ineq');if(w){w.children[0].style.color='#FF6B4A';w.children[2].style.color='#3D7BFF'}}
+
+/* ===== 2단원 보완: 10 큰 수·10 작은 수 (십 막대 빨강, 일 조각 초록) ===== */
+const TR10=()=>S.r10||100;
+function tblk(n,o){o=o||{};const t=Math.floor(n/10),u=n%10;return`<div class="tb${o.cls?' '+o.cls:''}">${Array.from({length:t},(_,i)=>`<i class="rod${o.newRod&&i===t-1?' rin':''}"></i>`).join('')}${o.outRod?'<i class="rod rout"></i>':''}<span class="ones">${Array.from({length:u},()=>'<i class="one"></i>').join('')}</span>${!t&&!u&&!o.outRod?'<span class="tb0">없어요</span>':''}</div>`}
+const tdigH=n=>{const s=String(n);return s.length<2?`<b>${s}</b>`:`<b>${s.slice(0,-1)}</b><b class="fade1">${s.slice(-1)}</b>`};
+/* 틀린 이유에 맞춘 안내가 있는 수 고르기 */
+function tenPick(c,box,base,ans,up,o){o=o||{};const mx=o.max||TR10();const sw=v=>v>=10&&v<100&&v%10!==Math.floor(v/10)%10&&v%10?(v%10)*10+Math.floor(v/10):-1;
+  const pool=[[up?base+1:base-1,up?'그건 1 큰 수예요. 십 막대를 하나 더 놓아 봐요':'그건 1 작은 수예요. 십 막대를 하나 빼 봐요'],[sw(ans),'숫자 자리가 바뀌었어요. 십의 자리 숫자만 바꿔요'],[ans+(ans%10===9?-1:1),'일의 자리 숫자는 그대로예요. 십의 자리만 바뀌어요'],[base,`처음 수 그대로예요. 십 막대를 하나 ${up?'더 놓아':'빼'} 봐요`],[up?ans+10:ans-10,`십 막대는 하나만 ${up?'더':'빼'}요`]]
+    ;const pool2=(o.pool||pool).filter(([v],i,a)=>v>=0&&v<=Math.max(mx,100)&&v!==ans&&a.findIndex(x=>x[0]===v)===i);pool.length=0;pool.push(...pool2);
+  const nd=S.opt===1?0:S.opt-1;const opts=shuf([[ans,''],...pool.slice(0,Math.max(nd,1))]);const row=el('div','opts nums small',null,box);let tgt;
+  opts.forEach(([v,why],i)=>{const dim=S.opt===1&&v!==ans;const bt=el('button','opt'+(dim?' dim':''),numH(v,o.fs||96),row);if(v===ans)tgt=bt;
+    bt.onclick=()=>{if(G.lock||dim||row.done)return;if(v===ans){row.done=1;bt.classList.add('right');clearHint();o.onok?o.onok(bt):c.win2(o.msg,o.sp);return}
+      bt.classList.add('nope');setTimeout(()=>bt.classList.remove('nope'),900);G.why=why;const nt=box.querySelector('.n2note.why')||el('div','n2note why','',box);nt.textContent=why;c.miss(bt);if(o.onmiss)o.onmiss(v)}});
+  c.arm(()=>tgt);return row}
+const TS=(n,up)=>`${n}보다 10 ${up?'큰':'작은'} 수`,TSay=(n,up)=>`${sino(n)}보다 십 ${up?'큰':'작은'} 수`;
+const tenLearn=(n,up,a)=>[`${TS(n,up)}는 ${a}이에요`.replace(/(\d)이에요$/,(m,d)=>bat(sino(a))?d+'이에요':d+'예요'),`${TSay(n,up)}는 ${sino(a)}${bat(sino(a))?'이에요':'예요'}`];
+
+/* ① 십 막대 엘리베이터: 정답 없이 ▲(+10) ▼(-10)을 마음껏 눌러 봐요 */
+function tenLift(c,r,b){const mx=TR10();let n=rnd(1,Math.min(3,Math.floor(mx/10)-1))*10+rnd(1,9);let k=0;const L=LV();
+  const w=el('div','tl',null,b);const nb=el('div','tln',tdigH(n),w);const bl=el('div','tlb'+(L===2?' n2hide':''),tblk(n),w);const ctl=el('div','tlc',null,w);
+  const up=el('button','tlbtn','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5l8 10H4z" fill="currentColor"/></svg><span>10 큰 수</span>',ctl);const dn=el('button','tlbtn','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19L4 9h16z" fill="currentColor"/></svg><span>10 작은 수</span>',ctl);
+  const done=el('button','act-btn green small','다 해 봤어요',b);done.style.visibility='hidden';
+  const st=()=>{up.disabled=n+10>mx;dn.disabled=n-10<0};st();
+  c.ask('▲ ▼를 눌러 봐요. 무엇이 바뀔까요?','위 아래 단추를 눌러 봐요. 무엇이 바뀔까요?');c.arm(()=>k<4?(up.disabled?dn:up):done);
+  const go=d=>{if(G.lock)return;const o=n;n+=d;k++;nb.innerHTML=tdigH(n);bl.innerHTML=tblk(n,d>0?{newRod:1}:{outRod:1});sfx.pop();st();say(`${sino(o)}, ${sino(n)}`);if(k>=4)done.style.visibility='visible';c.poke()};
+  up.onclick=()=>go(10);dn.onclick=()=>go(-10);
+  done.onclick=()=>{if(G.lock)return;c.hit(done);c.win2('십 막대가 하나 들어오고 나가요. 일의 자리 숫자는 그대로예요','십 막대가 하나 들어오고 나가요. 일의 자리 숫자는 그대로예요')}}
+
+/* ③ 십의 자리 숫자만 바꿔요: 일의 자리 카드는 잠겨 있어요 */
+function tenDial(c,r,b){const L=LV();const mx=Math.min(TR10(),99);const up=r%2===0;let base;do base=rnd(up?1:11,up?mx-10:mx);while(base%10===0&&r%3!==2);const ans=up?base+10:base-10;let t=Math.floor(base/10);const u=base%10;
+  const row=el('div','drow',null,b);const w=el('div','dial',null,row);const tc=el('div','dcard',null,w);const tu=el('button','dar','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6l7 9H5z" fill="currentColor"/></svg>',tc);const tv=el('div','dv',null,tc);const td=el('button','dar','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 18L5 9h14z" fill="currentColor"/></svg>',tc);
+  tu.setAttribute('aria-label','십의 자리 올리기');td.setAttribute('aria-label','십의 자리 내리기');
+  const uc=el('div','dcard lock',`<div class="dlk"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg></div><div class="dv">${u}</div>`,w);
+  const bl=el('div','tlb'+(L===0?'':' n2hide'),tblk(base),row);const ok=el('button','act-btn blue small','다 만들었어요',b);
+  const draw=()=>{tv.textContent=t||'';tv.classList.toggle('blank',!t);bl.innerHTML=tblk(t*10+u)};draw();
+  G.clue=()=>{bl.classList.remove('n2hide');sfx.ding()};
+  c.ask(`${TS(base,up)}를 만들어요`,`십의 자리 카드만 돌려서 ${TSay(base,up)}를 만들어요`);c.arm(()=>t!==Math.floor(ans/10)?(t<Math.floor(ans/10)?tu:td):ok);
+  tu.onclick=()=>{if(G.lock||t>=9)return;t++;draw();sfx.tap();say(sino(t*10+u));c.poke()};td.onclick=()=>{if(G.lock||t<=0)return;t--;draw();sfx.tap();say(sino(t*10+u));c.poke()};
+  uc.onclick=()=>{sfx.soft();say('일의 자리는 잠겨 있어요. 그대로예요')};
+  ok.onclick=()=>{if(G.lock)return;const v=t*10+u;if(v===ans){c.hit(ok);bl.classList.remove('n2hide');const[m,s]=tenLearn(base,up,ans);c.win2(m,s);return}
+    const d=Math.floor(base/10)-t;G.why=v===base?`아직 처음 수 그대로예요. 십의 자리를 ${up?'하나 올려':'하나 내려'} 봐요`:Math.abs(t-Math.floor(base/10))>1?'10 큰 수, 10 작은 수는 십의 자리가 한 칸만 바뀌어요':`그건 10 ${up?'작은':'큰'} 수예요. 반대로 돌려 봐요`;
+    const nt=b.querySelector('.n2note.why')||el('div','n2note why','',b);nt.textContent=G.why;c.miss(ok)}}
+
+/* ② 1 칸? 10 칸?: 옆으로 한 칸은 1, 아래로 한 칸은 10 */
+function oneOrTen(c,r,b){const L=LV();const mx=TR10();const kind=L===2?['down','right','up','left'][r%4]:['down','right'][r%2];let n;do n=rnd(12,mx-11);while(n%10===0||n%10===9);
+  const D={down:[10,'아래로 한 칸','10 큰 수'],up:[-10,'위로 한 칸','10 작은 수'],right:[1,'옆으로 한 칸','1 큰 수'],left:[-1,'왼쪽으로 한 칸','1 작은 수']}[kind];const ans=n+D[0];const R=Math.floor((n-1)/10);
+  const s=stripEl(b,Math.max(1,n-3),Math.min(mx,n+8),{fade:L>0});s.at(n).classList.remove('fd');s.at(n).classList.add('me');
+  const g=el('div','n2grid sm',null,b);const cells=[];[R-1,R,R+1].forEach(R0=>{for(let j=1;j<=10;j++){const v=R0*10+j;const e=el('div','n2gc'+((L===1&&R0!==R)||(L===2&&v!==n)?' hid':''),v,g);e.dataset.v=v;if(v===n)e.classList.add('me');cells.push(e)}});
+  const me=cells.find(e=>+e.dataset.v===n);whoAt(me,'🐰');
+  c.ask(`${n}에서 ${D[1]} 가면?`,`${sino(n)}에서 ${D[1]} 가면?`);const box=el('div','',null,b);
+  G.clue=()=>{cells.forEach(e=>e.classList.remove('hid'));s.cells.forEach(e=>e.classList.remove('fd'));sfx.ding()};
+  const isTen=Math.abs(D[0])===10;
+  const sw=isTen?[[n+(D[0]>0?1:-1),`그건 ${D[0]>0?'옆으로':'왼쪽으로'} 한 칸이에요. ${D[1]}은 10씩 바뀌어요`]]:[[n+(D[0]>0?10:-10),`그건 ${D[0]>0?'아래로':'위로'} 한 칸이에요. 옆으로 한 칸은 1씩 바뀌어요`]];
+  const pool=[...sw,[ans+(ans%10===9?-1:1),'바로 옆 칸을 다시 세어 봐요'],[n,'처음 수 그대로예요']].filter(([v],i,a)=>v>0&&v<=100&&v!==ans&&a.findIndex(x=>x[0]===v)===i);
+  const nd=S.opt===1?1:S.opt-1;const opts=shuf([[ans,''],...pool.slice(0,nd)]);const row=el('div','opts nums small',null,box);let tgt;
+  opts.forEach(([v,why])=>{const dim=S.opt===1&&v!==ans;const bt=el('button','opt'+(dim?' dim':''),numH(v,90),row);if(v===ans)tgt=bt;bt.onclick=()=>{if(G.lock||dim||row.done)return;
+    if(v===ans){row.done=1;bt.classList.add('right');clearHint();const tc=cells.find(e=>+e.dataset.v===ans);if(tc){tc.classList.remove('hid');whoAt(tc,'🐰');me.textContent=n}sfx.pop();c.wait(500,()=>c.win2(`${n}에서 ${D[1]}은 ${ans}, ${D[2]}예요`,`${sino(n)}에서 ${D[1]}은 ${sino(ans)}. ${D[2]}예요`));return}
+    bt.classList.add('nope');setTimeout(()=>bt.classList.remove('nope'),900);G.why=why;const nt=box.querySelector('.n2note.why')||el('div','n2note why','',box);nt.textContent=why;c.miss(bt)}});c.arm(()=>tgt)}
+
+/* ⑥ 경계 넘기 특훈: 십 막대가 하나도 없거나 10개가 되는 곳 */
+function tenEdge(c,r,b){const L=LV();const mx=TR10();const U=mx>=100?[[3,1],[9,1],[90,1],[5,1],[100,0],[13,0],[19,0],[10,0],[95,0]]:[[3,1],[9,1],[40,1],[5,1],[50,0],[13,0],[19,0],[10,0],[45,0]];
+  const[base,upf]=U[r%U.length];const up=!!upf;const ans=up?base+10:base-10;
+  el('div','n2big',`<b>${base}</b>보다 10 ${up?'큰':'작은'} 수는?`,b);const bl=el('div','tlb'+(L===0?'':' n2hide'),tblk(base),b);const box=el('div','',null,b);
+  c.ask(`${TS(base,up)}는?`,`${TSay(base,up)}는?`);G.clue=()=>{bl.classList.remove('n2hide');sfx.ding()};
+  const tip=ans<10?'십 막대가 하나도 없어요. 일 조각만 남아요':ans===100?'십 막대가 10개가 되면 100이에요':base<10?'십 막대가 하나 생겨요':'';
+  tenPick(c,box,base,ans,up,{onok:()=>{bl.classList.remove('n2hide');bl.innerHTML=tblk(ans,up?{newRod:1}:{outRod:1});sfx.pop();c.wait(700,()=>{if(tip)el('div','n2note',tip,b);const[m,s]=tenLearn(base,up,ans);c.win2(m,tip?`${tip}. ${s}`:s)})}})}
+
+/* ④ 100판 탐정: 가운데 수의 위·아래·왼쪽·오른쪽 */
+function hundredCross(c,r,b){const L=LV();const mx=TR10();let n;do n=rnd(12,mx-11);while(n%10<2);
+  const ORD=L===0?['down','right']:L===1?['down','up','right']:['down','up','right','left'];const D={up:[-10,'위','10 작은 수'],down:[10,'아래','10 큰 수'],left:[-1,'왼쪽','1 작은 수'],right:[1,'오른쪽','1 큰 수']};
+  const w=el('div','hx',null,b);const cell={};[['up',1,0],['left',0,1],['mid',1,1],['right',2,1],['down',1,2]].forEach(([k,x,y])=>{const e=el('div','hxc'+(k==='mid'?' mid':' q'),k==='mid'?n:'?',w);e.style.gridColumn=x+1;e.style.gridRow=y+1;cell[k]=e});
+  const side=el('div','hxq',null,b);const box=el('div','',null,b);let i=0;
+  const next=()=>{if(i>=ORD.length){c.win2(`위는 10 작은 수, 아래는 10 큰 수, 옆은 1씩 바뀌어요`,`위는 십 작은 수, 아래는 십 큰 수. 옆은 일씩 바뀌어요`);return}
+    const k=ORD[i],[d,nm,lab]=D[k];const ans=n+d;Object.values(cell).forEach(e=>e.classList.remove('now'));cell[k].classList.add('now');box.innerHTML='';side.innerHTML='';
+    c.ask(`${n}의 ${nm} 칸에 들어갈 수는?`,`${sino(n)}의 ${nm} 칸에 들어갈 수는?`);
+    const seq=()=>{side.innerHTML='';const list=Math.abs(d)===10?[n-20,n-10,n,n+10,n+20].filter(v=>v>0&&v<=100):[n-2,n-1,n,n+1,n+2].filter(v=>v>0&&Math.floor((v-1)/10)===Math.floor((n-1)/10));list.forEach((v,j)=>{const e=el('span','hxs',v,side);setTimeout(()=>{e.classList.add('on');if(v===n)e.classList.add('me')},250*j)})};
+    const one=Math.abs(d)===1;const pool=one?[[n+(d>0?10:-10),`그건 ${d>0?'아래':'위'} 칸이에요. 옆 칸은 1씩 바뀌어요`],[ans+d,'바로 옆 칸만 봐요. 1만 바뀌어요'],[n,'가운데 수 그대로예요']]:null;
+    tenPick(c,box,n,ans,d>0,{fs:84,pool,onmiss:seq,onok:()=>{cell[k].textContent=ans;cell[k].classList.remove('q');cell[k].classList.add('ok');sfx.pop();i++;G.wc=0;c.wait(600,next)}})};
+  if(Math.abs(D[ORD[0]][0])===1)i=0;next();
+  // 1씩 바뀌는 칸은 오답 이유를 옆 칸 기준으로 다시 맞춰요
+}
+
+/* ⑤ 10씩 징검다리 */
+function stoneFrog(c,r,b){const mx=TR10();const up=r%2===0;const len=4;let s;if(up)s=rnd(1,9)+(rnd(0,Math.max(0,Math.floor((mx-40)/10))))*10;else s=Math.min(mx,rnd(4,Math.floor(mx/10))*10+rnd(0,9));if(!up&&s-10*len<0)s=10*len+rnd(0,9);if(up&&s+10*len>mx)s=mx-10*len;
+  const seq=Array.from({length:len+1},(_,i)=>up?s+10*i:s-10*i);const ans=seq[len];
+  const w=el('div','pond',null,b);const st=seq.map((v,i)=>el('div','stone'+(i===len?' q':''),i===len?'?':v,w));const frog=el('span','frog em','🐸',w);
+  const place=i=>{const e=st[i];frog.style.left=(e.offsetLeft+e.offsetWidth/2-34)+'px';frog.style.top=(e.offsetTop-56)+'px'};requestAnimationFrame(()=>place(len-1));
+  c.ask(`10씩 ${up?'커지는':'작아지는'} 다리예요. ?에 알맞은 돌은?`,`십씩 ${up?'커지는':'작아지는'} 다리예요. 물음표에 알맞은 돌은?`);const box=el('div','',null,b);
+  tenPick(c,box,seq[len-1],ans,up,{fs:84,onok:()=>{st[len].textContent=ans;st[len].classList.remove('q');st[len].classList.add('ok');place(len);sfx.pop();c.wait(700,()=>{const[m,sp]=tenLearn(seq[len-1],up,ans);c.win2(m,sp)})}})}
+
+/* ⑦ 생활 속 10 */
+function life10(c,r,b){const mx=TR10();const T=r%5;let base,up,q,qs,pic,unit;
+  if(T===0){base=rnd(2,Math.min(mx,60)-10);up=true;pic='🛗';unit='층';q=`지금 ${base}층이에요. 10층 올라가면?`}
+  else if(T===1){base=rnd(15,Math.min(mx,60));up=false;pic='🍬';unit='개';q=`사탕이 ${base}개 있어요. 10개를 먹으면?`}
+  else if(T===2){base=rnd(1,Math.floor(Math.min(mx,90)/10)-1)*10;up=true;pic='🪙';unit='원';q=`${base}원이 있어요. 10원짜리 동전을 하나 더 넣으면?`}
+  else if(T===3){base=rnd(12,Math.min(mx,50));up=false;pic='🥤';unit='개';q=`달달카페에 컵이 ${base}개 있어요. 10개를 쓰면?`}
+  else{base=rnd(3,Math.min(mx,60)-10);up=true;pic='🧁';unit='개';q=`달달카페에서 머핀 ${base}개를 구웠어요. 10개를 더 구우면?`}
+  const ans=up?base+10:base-10;el('div','lrow',`<span class="lifepic em">${pic}</span><div class="n2big"><b>${base}</b>${unit} → 10${unit} ${up?'더':'덜'}</div>`,b);
+  if(LV()===0)el('div','tlb',tblk(base),b);const box=el('div','',null,b);c.ask(q);
+  tenPick(c,box,base,ans,up,{fs:84,msg:`${base}${unit}보다 10${unit} ${up?'많으면':'적으면'} ${ans}${unit}`,sp:`${sino(base)}${unit==='개'?'':unit}보다 십 ${up?'큰':'작은'} 수는 ${sino(ans)}`})}
 /* ================= 둘(새싹) 목록 ================= */
 const TABS2=[
  {id:'u1',name:'1단원',sub:'100까지의 수',note:'10씩 묶어 세고 100까지의 수를 알아요. (6수학01-01 · 02)',groups:[{name:'100까지의 수',st:'1단원',acts:[
@@ -2196,7 +2325,15 @@ const TABS2=[
   {t:'수 띠 걷기',e:'🐰',code:'6수학01-03',run:walkStrip},
   {t:'앞·뒤 수 찾기',e:'↔️',code:'6수학01-03',run:neighbors},
   {t:'거꾸로 기차',e:'🚂',code:'6수학01-03',run:backTrain},
-  {t:'10 큰 수·10 작은 수',e:'🔟',code:'6수학01-01 · 03',run:tenMore}]}]},
+  {t:'10 큰 수·10 작은 수',e:'🔟',code:'6수학01-01 · 03',run:tenMore}]},
+  {name:'10 큰 수·10 작은 수 더 알기',st:'2단원',acts:[
+  {t:'십 막대 엘리베이터',e:'⏫',code:'6수학01-01 · 03',run:tenLift},
+  {t:'십의 자리 숫자만 바꿔요',e:'🔒',code:'6수학01-01 · 03',run:tenDial},
+  {t:'1 칸? 10 칸?',e:'🐰',code:'6수학01-03',run:oneOrTen},
+  {t:'경계 넘기 특훈',e:'🧗',code:'6수학01-01 · 03',run:tenEdge},
+  {t:'100판 탐정',e:'🔍',code:'6수학01-02 · 03',run:hundredCross},
+  {t:'10씩 징검다리',e:'🐸',code:'6수학01-03',run:stoneFrog},
+  {t:'생활 속 10',e:'🛗',code:'6수학01-03',run:life10}]}]},
  {id:'u3',name:'3단원',sub:'크기 비교',note:'두 수의 크기를 비교하고 >, <, = 기호로 나타내요. (6수학01-03, 9수학01-03)',groups:[{name:'수의 크기 비교와 부등호',st:'3단원',acts:[
   {t:'더 큰 수 고르기',e:'⚖️',code:'6수학01-03',run:biggerPick},
   {t:'수직선 비교',e:'📏',code:'6수학01-03',run:lineCmp},
@@ -2342,7 +2479,7 @@ const DOMS=[
  {n:'자료와 가능성',c:'#FF5FA2',on:1,key:'data',tabs:DTABS,def:'mid',art:`<svg viewBox="0 0 170 170"><rect x="22" y="90" width="30" height="62" rx="5" fill="#FF5FA2"/><rect x="70" y="50" width="30" height="102" rx="5" fill="#3D7BFF"/><rect x="118" y="20" width="30" height="132" rx="5" fill="#FFC21A"/></svg>`}];
 const DOMS2=DOMS.map(d=>Object.assign({},d,{key:d.key+'2',tabs:{num:TABS2,shape:STABS2,meas:MTABS2,pat:PTABS2,data:DTABS2}[d.key],def:d.key==='num'?'u3':'sp'}));
 /* 놀이 번호: 한 번 정하면 바뀌지 않아요. 새 놀이는 단계별 맨 뒤 번호를 받아요 (지원인력 기록장과 같은 번호) */
-const AID={"하나|수와 연산|숨은 물건 찾기|1":"1-001","하나|수와 연산|똑같은 것 찾기|1":"1-002","하나|수와 연산|있다·없다|1":"1-003","하나|수와 연산|많다·적다|1":"1-004","하나|수와 연산|같은 개수일까? (펼쳐 놓아도)|1":"1-111","하나|수와 연산|하나씩 짝짓기|1":"1-005","하나|수와 연산|차례대로 놓기|1":"1-006","하나|수와 연산|다섯까지 세기|1":"1-007","하나|수와 연산|한눈에 몇 개?|1":"1-112","하나|수와 연산|열까지 세기|1":"1-008","하나|수와 연산|모두 몇 개일까?|1":"1-113","하나|수와 연산|숫자와 짝꿍|1":"1-009","하나|수와 연산|디지털 숫자|1":"1-010","하나|수와 연산|수와 양 잇기|1":"1-011","하나|수와 연산|숫자만큼 담기|1":"1-114","하나|수와 연산|0을 알아요|1":"1-012","하나|수와 연산|더 큰 수는? (0~9)|1":"1-013","하나|수와 연산|같아요? 달라요?|1":"1-115","하나|수와 연산|하나 더·하나 덜|1":"1-116","하나|수와 연산|가르기·모으기|1":"1-014","하나|수와 연산|더하기|1":"1-015","하나|수와 연산|빼기|1":"1-016","하나|수와 연산|그림을 식으로|1":"1-017","하나|수와 연산|0이 있는 계산|1":"1-018","하나|수와 연산|5칸·10칸 틀 채우기|1":"1-117","하나|수와 연산|10 만들기|1":"1-019","하나|수와 연산|10에서 빼기|1":"1-020","하나|수와 연산|10과 몇 (십몇)|1":"1-021","하나|수와 연산|10씩 묶기|1":"1-022","하나|수와 연산|10 묶음 풀기|1":"1-118","하나|수와 연산|두 자리 수 만들기|1":"1-023","하나|수와 연산|십의 자리 수 비교|1":"1-024","하나|수와 연산|50까지의 수|1":"1-025","하나|수와 연산|몇십 더하기·빼기|1":"1-026","하나|수와 연산|동전과 지폐 나누기|1":"1-027","하나|수와 연산|같은 지폐 짝짓기|1":"1-028","하나|수와 연산|동전 크기 비교|1":"1-029","하나|수와 연산|돈 바꾸기|1":"1-030","하나|수와 연산|빨간 점 익히기|1":"1-031","하나|수와 연산|수 띠 걷기 (0~10)|1":"1-032","하나|수와 연산|수직선 빈칸|1":"1-119","하나|수와 연산|5보다 클까? 작을까?|1":"1-120","하나|수와 연산|100 만나기|1":"1-033","하나|수와 연산|세 자리 수 만들기|1":"1-034","하나|수와 연산|수 배열표 채우기|1":"1-035","하나|수와 연산|같은 수 모형 찾기|1":"1-036","하나|수와 연산|몇백 더하기·빼기|1":"1-037","하나|수와 연산|10을 넘는 더하기|1":"1-038","하나|수와 연산|묶어 세기|1":"1-039","하나|수와 연산|같은 수 여러 번 더하기|1":"1-040","하나|수와 연산|곱셈구구|1":"1-041","하나|수와 연산|지폐 고르기|1":"1-042","하나|수와 연산|지갑에 넣기|1":"1-043","하나|수와 연산|가게 놀이|1":"1-044","하나|수와 연산|오만 원 바꾸기|1":"1-045","하나|수와 연산|1000 만나기|1":"1-046","하나|수와 연산|네 자리 수 만들기|1":"1-047","하나|수와 연산|같은 수 모형 찾기|2":"1-048","하나|수와 연산|엘리베이터 숫자|1":"1-049","하나|수와 연산|여러 가지 수|1":"1-050","하나|수와 연산|몇천 더하기·빼기|1":"1-051","하나|수와 연산|10을 넘는 빼기|1":"1-052","하나|수와 연산|똑같이 나누기 (나누어 주기)|1":"1-053","하나|수와 연산|묶어서 나누기 (몇 묶음?)|1":"1-054","하나|수와 연산|용돈과 저금|1":"1-055","하나|도형|입체 모양 모으기|1":"1-056","하나|도형|평면 모양 찾기|1":"1-057","하나|도형|점선 따라 그리기|1":"1-058","하나|도형|위·아래·옆|1":"1-059","하나|도형|왼쪽·오른쪽, 가깝다·멀다|1":"1-060","하나|도형|도형 나누기|1":"1-061","하나|도형|점 이어 도형 그리기|1":"1-062","하나|도형|모양자로 본뜨기|1":"1-063","하나|도형|쌓기나무 세기|1":"1-064","하나|도형|보고 똑같이 쌓기|1":"1-065","하나|도형|모양 채우기|1":"1-066","하나|도형|상자 정리하기|1":"1-067","하나|측정|길이·크기 비교|1":"1-068","하나|측정|시소로 무게 비교|1":"1-069","하나|측정|들어 보기|1":"1-070","하나|측정|낮과 밤|1":"1-071","하나|측정|하루 순서|1":"1-072","하나|측정|몇 시 맞추기|1":"1-073","하나|측정|달력 날짜 채우기|1":"1-074","하나|측정|요일 알기|1":"1-075","하나|측정|자로 cm 재기|1":"1-076","하나|측정|물의 양 (들이)|1":"1-077","하나|측정|1m 알기|1":"1-078","하나|측정|저울로 kg 재기|1":"1-079","하나|측정|저울 숫자 살펴보기|1":"1-080","하나|측정|그림과 무게 숫자 잇기|1":"1-081","하나|측정|키 재기|1":"1-082","하나|측정|긴바늘로 몇 분|1":"1-083","하나|측정|60분은 1시간|1":"1-084","하나|측정|달력에서 날짜 찾기|1":"1-085","하나|측정|달력 살펴보기|1":"1-086","하나|측정|측정 도구 고르기|1":"1-087","하나|측정|하루 계획표|1":"1-088","하나|측정|어림하기|1":"1-089","하나|규칙성|리듬 따라 하기|1":"1-090","하나|규칙성|똑같이 놓기|1":"1-091","하나|규칙성|다음에 올 것|1":"1-092","하나|규칙성|규칙대로 놓기|1":"1-093","하나|규칙성|무늬 꾸미기|1":"1-094","하나|규칙성|짝꿍 찾기|1":"1-095","하나|규칙성|대응표 채우기|1":"1-096","하나|규칙성|커지는 수의 규칙|1":"1-097","하나|규칙성|수의 규칙|1":"1-098","하나|규칙성|신호등·요일 규칙|1":"1-099","하나|자료와 가능성|색깔·모양으로 나누기|1":"1-100","하나|자료와 가능성|무엇으로 나눴을까?|1":"1-101","하나|자료와 가능성|그림그래프 만들기|1":"1-102","하나|자료와 가능성|그림그래프 보고 찾기|1":"1-103","하나|자료와 가능성|나누고 그래프 꾸미기|1":"1-104","하나|자료와 가능성|그래프 판 살펴보기|1":"1-105","하나|자료와 가능성|나올까? 안 나올까?|1":"1-106","하나|자료와 가능성|두 가지를 보고 찾기|1":"1-107","하나|자료와 가능성|진열대에서 찾기|1":"1-108","하나|자료와 가능성|생활 그래프 읽기|1":"1-109","하나|자료와 가능성|일어날까? 안 일어날까?|1":"1-110","둘|수와 연산|묶음 가게|1":"2-001","둘|수와 연산|수 배열표 빈칸|1":"2-002","둘|수와 연산|뛰어 세기 개구리|1":"2-003","둘|수와 연산|수 띠 걷기|1":"2-004","둘|수와 연산|앞·뒤 수 찾기|1":"2-005","둘|수와 연산|거꾸로 기차|1":"2-006","둘|수와 연산|10 큰 수·10 작은 수|1":"2-007","둘|수와 연산|더 큰 수 고르기|1":"2-008","둘|수와 연산|수직선 비교|1":"2-009","둘|수와 연산|악어 부등호|1":"2-010","둘|수와 연산|말로 비교하기 (커요·작아요)|1":"2-038","둘|수와 연산|부등호 뜻 알기|1":"2-039","둘|수와 연산|부등호 읽기|1":"2-040","둘|수와 연산|수직선 보고 부등호|1":"2-041","둘|수와 연산|맞아요·틀려요|1":"2-011","둘|수와 연산|크기 순서대로|1":"2-012","둘|수와 연산|생활 속 비교|1":"2-013","둘|수와 연산|빨간 점 덧셈|1":"2-014","둘|수와 연산|빨간 점 뺄셈|1":"2-015","둘|수와 연산|커질까 작아질까|1":"2-016","둘|수와 연산|수직선 뛰기|1":"2-017","둘|수와 연산|10 만들기|1":"2-018","둘|수와 연산|10 건너기|1":"2-019","둘|수와 연산|자리 집 세로셈|1":"2-020","둘|수와 연산|동전 가게|1":"2-021","둘|수와 연산|화폐 읽기|1":"2-022","둘|수와 연산|세 자리 부등호|1":"2-023","둘|수와 연산|지폐로 값 치르기|1":"2-024","둘|도형|꼭짓점 세기|1":"2-025","둘|도형|변 세기|1":"2-026","둘|도형|같은 모양 모두 찾기|1":"2-027","둘|도형|점선 따라 그리기|1":"2-028","둘|도형|모양자로 본뜨기|1":"2-029","둘|측정|몇 시 몇 분|1":"2-030","둘|측정|자로 cm 재기|1":"2-031","둘|측정|무게 비교 부등호|1":"2-032","둘|규칙성|수 배열표 규칙|1":"2-033","둘|규칙성|규칙 이어 놓기|1":"2-034","둘|자료와 가능성|세어서 표 만들기|1":"2-035","둘|자료와 가능성|막대그래프 읽기|1":"2-036","둘|자료와 가능성|그림그래프 보고 찾기|1":"2-037"};
+const AID={"하나|수와 연산|숨은 물건 찾기|1":"1-001","하나|수와 연산|똑같은 것 찾기|1":"1-002","하나|수와 연산|있다·없다|1":"1-003","하나|수와 연산|많다·적다|1":"1-004","하나|수와 연산|같은 개수일까? (펼쳐 놓아도)|1":"1-111","하나|수와 연산|하나씩 짝짓기|1":"1-005","하나|수와 연산|차례대로 놓기|1":"1-006","하나|수와 연산|다섯까지 세기|1":"1-007","하나|수와 연산|한눈에 몇 개?|1":"1-112","하나|수와 연산|열까지 세기|1":"1-008","하나|수와 연산|모두 몇 개일까?|1":"1-113","하나|수와 연산|숫자와 짝꿍|1":"1-009","하나|수와 연산|디지털 숫자|1":"1-010","하나|수와 연산|수와 양 잇기|1":"1-011","하나|수와 연산|숫자만큼 담기|1":"1-114","하나|수와 연산|0을 알아요|1":"1-012","하나|수와 연산|더 큰 수는? (0~9)|1":"1-013","하나|수와 연산|같아요? 달라요?|1":"1-115","하나|수와 연산|하나 더·하나 덜|1":"1-116","하나|수와 연산|가르기·모으기|1":"1-014","하나|수와 연산|더하기|1":"1-015","하나|수와 연산|빼기|1":"1-016","하나|수와 연산|그림을 식으로|1":"1-017","하나|수와 연산|0이 있는 계산|1":"1-018","하나|수와 연산|5칸·10칸 틀 채우기|1":"1-117","하나|수와 연산|10 만들기|1":"1-019","하나|수와 연산|10에서 빼기|1":"1-020","하나|수와 연산|10과 몇 (십몇)|1":"1-021","하나|수와 연산|10씩 묶기|1":"1-022","하나|수와 연산|10 묶음 풀기|1":"1-118","하나|수와 연산|두 자리 수 만들기|1":"1-023","하나|수와 연산|십의 자리 수 비교|1":"1-024","하나|수와 연산|50까지의 수|1":"1-025","하나|수와 연산|몇십 더하기·빼기|1":"1-026","하나|수와 연산|동전과 지폐 나누기|1":"1-027","하나|수와 연산|같은 지폐 짝짓기|1":"1-028","하나|수와 연산|동전 크기 비교|1":"1-029","하나|수와 연산|돈 바꾸기|1":"1-030","하나|수와 연산|빨간 점 익히기|1":"1-031","하나|수와 연산|수 띠 걷기 (0~10)|1":"1-032","하나|수와 연산|수직선 빈칸|1":"1-119","하나|수와 연산|5보다 클까? 작을까?|1":"1-120","하나|수와 연산|100 만나기|1":"1-033","하나|수와 연산|세 자리 수 만들기|1":"1-034","하나|수와 연산|수 배열표 채우기|1":"1-035","하나|수와 연산|같은 수 모형 찾기|1":"1-036","하나|수와 연산|몇백 더하기·빼기|1":"1-037","하나|수와 연산|10을 넘는 더하기|1":"1-038","하나|수와 연산|묶어 세기|1":"1-039","하나|수와 연산|같은 수 여러 번 더하기|1":"1-040","하나|수와 연산|곱셈구구|1":"1-041","하나|수와 연산|지폐 고르기|1":"1-042","하나|수와 연산|지갑에 넣기|1":"1-043","하나|수와 연산|가게 놀이|1":"1-044","하나|수와 연산|오만 원 바꾸기|1":"1-045","하나|수와 연산|1000 만나기|1":"1-046","하나|수와 연산|네 자리 수 만들기|1":"1-047","하나|수와 연산|같은 수 모형 찾기|2":"1-048","하나|수와 연산|엘리베이터 숫자|1":"1-049","하나|수와 연산|여러 가지 수|1":"1-050","하나|수와 연산|몇천 더하기·빼기|1":"1-051","하나|수와 연산|10을 넘는 빼기|1":"1-052","하나|수와 연산|똑같이 나누기 (나누어 주기)|1":"1-053","하나|수와 연산|묶어서 나누기 (몇 묶음?)|1":"1-054","하나|수와 연산|용돈과 저금|1":"1-055","하나|도형|입체 모양 모으기|1":"1-056","하나|도형|평면 모양 찾기|1":"1-057","하나|도형|점선 따라 그리기|1":"1-058","하나|도형|위·아래·옆|1":"1-059","하나|도형|왼쪽·오른쪽, 가깝다·멀다|1":"1-060","하나|도형|도형 나누기|1":"1-061","하나|도형|점 이어 도형 그리기|1":"1-062","하나|도형|모양자로 본뜨기|1":"1-063","하나|도형|쌓기나무 세기|1":"1-064","하나|도형|보고 똑같이 쌓기|1":"1-065","하나|도형|모양 채우기|1":"1-066","하나|도형|상자 정리하기|1":"1-067","하나|측정|길이·크기 비교|1":"1-068","하나|측정|시소로 무게 비교|1":"1-069","하나|측정|들어 보기|1":"1-070","하나|측정|낮과 밤|1":"1-071","하나|측정|하루 순서|1":"1-072","하나|측정|몇 시 맞추기|1":"1-073","하나|측정|달력 날짜 채우기|1":"1-074","하나|측정|요일 알기|1":"1-075","하나|측정|자로 cm 재기|1":"1-076","하나|측정|물의 양 (들이)|1":"1-077","하나|측정|1m 알기|1":"1-078","하나|측정|저울로 kg 재기|1":"1-079","하나|측정|저울 숫자 살펴보기|1":"1-080","하나|측정|그림과 무게 숫자 잇기|1":"1-081","하나|측정|키 재기|1":"1-082","하나|측정|긴바늘로 몇 분|1":"1-083","하나|측정|60분은 1시간|1":"1-084","하나|측정|달력에서 날짜 찾기|1":"1-085","하나|측정|달력 살펴보기|1":"1-086","하나|측정|측정 도구 고르기|1":"1-087","하나|측정|하루 계획표|1":"1-088","하나|측정|어림하기|1":"1-089","하나|규칙성|리듬 따라 하기|1":"1-090","하나|규칙성|똑같이 놓기|1":"1-091","하나|규칙성|다음에 올 것|1":"1-092","하나|규칙성|규칙대로 놓기|1":"1-093","하나|규칙성|무늬 꾸미기|1":"1-094","하나|규칙성|짝꿍 찾기|1":"1-095","하나|규칙성|대응표 채우기|1":"1-096","하나|규칙성|커지는 수의 규칙|1":"1-097","하나|규칙성|수의 규칙|1":"1-098","하나|규칙성|신호등·요일 규칙|1":"1-099","하나|자료와 가능성|색깔·모양으로 나누기|1":"1-100","하나|자료와 가능성|무엇으로 나눴을까?|1":"1-101","하나|자료와 가능성|그림그래프 만들기|1":"1-102","하나|자료와 가능성|그림그래프 보고 찾기|1":"1-103","하나|자료와 가능성|나누고 그래프 꾸미기|1":"1-104","하나|자료와 가능성|그래프 판 살펴보기|1":"1-105","하나|자료와 가능성|나올까? 안 나올까?|1":"1-106","하나|자료와 가능성|두 가지를 보고 찾기|1":"1-107","하나|자료와 가능성|진열대에서 찾기|1":"1-108","하나|자료와 가능성|생활 그래프 읽기|1":"1-109","하나|자료와 가능성|일어날까? 안 일어날까?|1":"1-110","둘|수와 연산|묶음 가게|1":"2-001","둘|수와 연산|수 배열표 빈칸|1":"2-002","둘|수와 연산|뛰어 세기 개구리|1":"2-003","둘|수와 연산|수 띠 걷기|1":"2-004","둘|수와 연산|앞·뒤 수 찾기|1":"2-005","둘|수와 연산|거꾸로 기차|1":"2-006","둘|수와 연산|10 큰 수·10 작은 수|1":"2-007","둘|수와 연산|십 막대 엘리베이터|1":"2-042","둘|수와 연산|십의 자리 숫자만 바꿔요|1":"2-043","둘|수와 연산|1 칸? 10 칸?|1":"2-044","둘|수와 연산|경계 넘기 특훈|1":"2-045","둘|수와 연산|100판 탐정|1":"2-046","둘|수와 연산|10씩 징검다리|1":"2-047","둘|수와 연산|생활 속 10|1":"2-048","둘|수와 연산|더 큰 수 고르기|1":"2-008","둘|수와 연산|수직선 비교|1":"2-009","둘|수와 연산|악어 부등호|1":"2-010","둘|수와 연산|말로 비교하기 (커요·작아요)|1":"2-038","둘|수와 연산|부등호 뜻 알기|1":"2-039","둘|수와 연산|부등호 읽기|1":"2-040","둘|수와 연산|수직선 보고 부등호|1":"2-041","둘|수와 연산|맞아요·틀려요|1":"2-011","둘|수와 연산|크기 순서대로|1":"2-012","둘|수와 연산|생활 속 비교|1":"2-013","둘|수와 연산|빨간 점 덧셈|1":"2-014","둘|수와 연산|빨간 점 뺄셈|1":"2-015","둘|수와 연산|커질까 작아질까|1":"2-016","둘|수와 연산|수직선 뛰기|1":"2-017","둘|수와 연산|10 만들기|1":"2-018","둘|수와 연산|10 건너기|1":"2-019","둘|수와 연산|자리 집 세로셈|1":"2-020","둘|수와 연산|동전 가게|1":"2-021","둘|수와 연산|화폐 읽기|1":"2-022","둘|수와 연산|세 자리 부등호|1":"2-023","둘|수와 연산|지폐로 값 치르기|1":"2-024","둘|도형|꼭짓점 세기|1":"2-025","둘|도형|변 세기|1":"2-026","둘|도형|같은 모양 모두 찾기|1":"2-027","둘|도형|점선 따라 그리기|1":"2-028","둘|도형|모양자로 본뜨기|1":"2-029","둘|측정|몇 시 몇 분|1":"2-030","둘|측정|자로 cm 재기|1":"2-031","둘|측정|무게 비교 부등호|1":"2-032","둘|규칙성|수 배열표 규칙|1":"2-033","둘|규칙성|규칙 이어 놓기|1":"2-034","둘|자료와 가능성|세어서 표 만들기|1":"2-035","둘|자료와 가능성|막대그래프 읽기|1":"2-036","둘|자료와 가능성|그림그래프 보고 찾기|1":"2-037"};
 [['하나',DOMS],['둘',DOMS2]].forEach(([st,L])=>{const c={};L.forEach(d=>(d.tabs||[]).forEach(t=>t.groups.forEach(g=>g.acts.forEach(a=>{const k=st+'|'+d.n+'|'+a.t;c[k]=(c[k]||0)+1;const id=AID[k+'|'+c[k]];if(id){if(a.id&&a.id!==id)a.id2=id;else a.id=id}})))) });
 let DL=DOMS;
 function renderHome(){DL=STG===2?DOMS2:DOMS;$('#stgBtn').innerHTML=(STG===2?'🌱 둘 (새싹)':'🌰 하나 (씨앗)');$('#home').classList.toggle('s2',STG===2);
@@ -2366,6 +2503,7 @@ const SETS=[
  {k:'adv',l:'다음 문제로',o:[['auto','자동으로'],['teacher','다음 단추']]},
  {k:'rounds',l:'한 번에 문제 수',o:[[3,'3문제'],[5,'5문제'],[8,'8문제']]},
  {k:'lv',l:'수준 (둘 수와 연산)',only:2,o:[[0,'하'],[1,'중'],[2,'상']]},
+ {k:'r10',l:'10 큰 수 놀이 범위',only:2,o:[[50,'50까지'],[100,'100까지']]},
  {k:'obj',l:'세는 물건',o:Object.keys(OBJ).map(e=>[e,`<span class="em">${e}</span>`])}];
 function renderSet(){$('#srows').innerHTML=`<div class="srow"><span>지금 단계</span><div class="seg"><b class="wmsg">${STG===2?'🌱 둘 (새싹) — 하나와 따로 저장돼요':'🌰 하나 (씨앗) — 둘과 따로 저장돼요'}</b></div></div>`+SETS.map((s,si)=>s.only&&s.only!==STG?'':`<div class="srow"><span>${s.l}</span><div class="seg">${s.o.map((o,oi)=>`<button class="${S[s.k]===o[0]?'on':''}" data-s="${si}" data-o="${oi}">${o[1]}</button>`).join('')}</div></div>`).join('')+`<div class="srow"><span>이 기기 학습 기록</span><div class="seg"><button id="recOn" class="${recOn()?'on':''}">남기기</button><button id="recOff" class="${recOn()?'':'on'}">남기지 않기</button><span class="wmsg">${recLoad().length}개 · 이름 없이 이 태블릿에만, 14일 뒤 지워져요</span></div></div>`+`<div class="srow"><span>이 기기 저장 내용</span><div class="seg"><button id="wipe" class="wipe">모두 지우기</button><span id="wipeMsg" class="wmsg">선생님 설정과 마지막으로 본 탭이 저장돼 있어요</span></div></div>`;const wb=$('#wipe');wb.onclick=()=>{if(!wb.classList.contains('arm')){wb.classList.add('arm');wb.textContent='한 번 더 누르면 지워져요';$('#wipeMsg').textContent='설정이 처음 상태로 돌아가요';return}const n=wipeAll();loadS();renderSet();$('#wipeMsg').textContent=`지웠어요 (${n}개 항목). 설정이 처음 상태로 돌아갔어요`;sfx.ok()};
   $('#recOn').onclick=()=>{try{localStorage.removeItem('hanadul-rec')}catch(e){}sfx.tap();renderSet()};$('#recOff').onclick=()=>{try{localStorage.setItem('hanadul-rec','off');localStorage.removeItem(RKEY)}catch(e){}sfx.tap();renderSet()};
