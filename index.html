@@ -67,7 +67,7 @@ button:focus-visible{outline:5px solid var(--blue);outline-offset:4px}
 .card{background:#fff;border-radius:30px;height:204px;display:grid;grid-template-rows:1fr auto auto;place-items:center;padding:16px 10px 16px;box-shadow:0 8px 0 var(--line);border:5px solid transparent}
 .card:active{transform:translateY(5px);box-shadow:0 3px 0 var(--line)}
 .card .em{font-size:76px}
-.card b{font-weight:400;font-size:26px;word-break:keep-all;line-height:1.1;text-align:center}
+.card b{font-weight:400;font-size:26px;word-break:keep-all;line-height:1.1;text-align:center;max-width:100%}
 .card small{font-size:15px;color:#7A7768;margin-top:6px}
 .secnote{font-size:19px;color:#6E6A5B;margin:4px 6px 6px}
 
@@ -2467,7 +2467,10 @@ const DTABS=[
  {id:'high',name:'고1~3',sub:'12수학05',note:'생활 속에서 분류된 물건을 찾고, 그래프와 가능성을 경험해요.',groups:[{name:'생활 속 자료',st:'생활',acts:[{t:'진열대에서 찾기',e:'🏪',code:'12수학05-02',run:shelfFind},{t:'생활 그래프 읽기',e:'📊',code:'12수학05-03 · 04',run:barRead},{t:'일어날까? 안 일어날까?',e:'🎲',code:'12수학05-05',run:chance}]}]}];
 let DOM=null,tabId='prep';
 function renderTabs(){const TT=DOM.tabs;$('#tabs').classList.toggle('many',TT.length>3);$('#tabs').innerHTML=TT.map(t=>`<button class="tab${t.id===tabId?' on':''}" data-t="${t.id}">${t.name}<small>${t.sub}</small></button>`).join('');document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{tabId=b.dataset.t;try{localStorage.setItem('hanadul-tab-'+DOM.key,tabId)}catch(e){}sfx.tap();say(TT.find(t=>t.id===tabId).name);renderTabs();renderList()})}
-function renderList(){const T=DOM.tabs.find(t=>t.id===tabId)||DOM.tabs[0];$('#list').innerHTML=(STG===2&&DOM.key==='num2'&&/^u[12347]$/.test(T.id)?`<div class="lvbar"><p class="secnote">${T.note}</p><span>수준</span>${['하','중','상'].map((x,i)=>`<button data-lv="${i}" class="${(S.lv||0)===i?'on':''}">${x}</button>`).join('')}</div>`:`<p class="secnote">${T.note}</p>`)+(T.groups.length?'':'<div class="empty"><span class="em">🌱</span><b>곧 새로운 놀이가 들어와요</b></div>')+T.groups.map((g,gi)=>`<div class="lgrp"><h3><i>${g.st}</i>${g.name}</h3><div class="cards">${g.acts.map((a,ai)=>`<button class="card" data-g="${gi}" data-a="${ai}"><span class="em">${a.e}</span><b>${a.t}</b><small>${a.code}</small><i class="aid">${(STG===2&&a.id2)||a.id||''}</i></button>`).join('')}</div></div>`).join('');$('#list').scrollTop=0;document.querySelectorAll('.lvbar button').forEach(b=>b.onclick=()=>{S.lv=+b.dataset.lv;saveS();sfx.tap();say(['하','중','상'][S.lv]);renderList()});
+/* 카드 제목이 두 줄로 넘치면 글자를 조금씩 줄여 한 줄에 맞추고, 그래도 길면 고르게 두 줄로 나눠요 */
+function fitCards(){document.querySelectorAll('#list .card b').forEach(b=>{b.style.fontSize='';const lh=parseFloat(getComputedStyle(b).fontSize);let f=lh;
+  while(b.offsetHeight>f*1.1*1.4&&f>21){f-=1;b.style.fontSize=f+'px'}b.style.textWrap=b.offsetHeight>f*1.1*1.4?'balance':''})}
+function renderList(){requestAnimationFrame(fitCards);const T=DOM.tabs.find(t=>t.id===tabId)||DOM.tabs[0];$('#list').innerHTML=(STG===2&&DOM.key==='num2'&&/^u[12347]$/.test(T.id)?`<div class="lvbar"><p class="secnote">${T.note}</p><span>수준</span>${['하','중','상'].map((x,i)=>`<button data-lv="${i}" class="${(S.lv||0)===i?'on':''}">${x}</button>`).join('')}</div>`:`<p class="secnote">${T.note}</p>`)+(T.groups.length?'':'<div class="empty"><span class="em">🌱</span><b>곧 새로운 놀이가 들어와요</b></div>')+T.groups.map((g,gi)=>`<div class="lgrp"><h3><i>${g.st}</i>${g.name}</h3><div class="cards">${g.acts.map((a,ai)=>`<button class="card" data-g="${gi}" data-a="${ai}"><span class="em">${a.e}</span><b>${a.t}</b><small>${a.code}</small><i class="aid">${(STG===2&&a.id2)||a.id||''}</i></button>`).join('')}</div></div>`).join('');$('#list').scrollTop=0;document.querySelectorAll('.lvbar button').forEach(b=>b.onclick=()=>{S.lv=+b.dataset.lv;saveS();sfx.tap();say(['하','중','상'][S.lv]);renderList()});
   document.querySelectorAll('.card').forEach(b=>b.onclick=()=>{sfx.tap();startAct(T.groups[+b.dataset.g].acts[+b.dataset.a])})}
 
 /* 홈 영역 */
