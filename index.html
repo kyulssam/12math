@@ -2239,7 +2239,7 @@ function tenLift(c,r,b){const mx=TR10();let n=rnd(1,Math.min(3,Math.floor(mx/10)
   const done=el('button','act-btn green small','다 해 봤어요',b);done.style.visibility='hidden';
   const st=()=>{up.disabled=n+10>mx;dn.disabled=n-10<0};st();
   c.ask('▲ ▼를 눌러 봐요. 무엇이 바뀔까요?','위 아래 단추를 눌러 봐요. 무엇이 바뀔까요?');c.arm(()=>k<4?(up.disabled?dn:up):done);
-  const go=d=>{if(G.lock)return;const o=n;n+=d;k++;nb.innerHTML=tdigH(n);bl.innerHTML=tblk(n,d>0?{newRod:1}:{outRod:1});sfx.pop();st();say(`${sino(o)}, ${sino(n)}`);if(k>=4)done.style.visibility='visible';c.poke()};
+  const go=d=>{if(G.lock)return;const o=n;n+=d;k++;nb.innerHTML=tdigH(n);bl.innerHTML=tblk(n,d>0?{newRod:1}:{outRod:1});sfx.pop();st();say(sino(n));if(k>=4)done.style.visibility='visible';c.poke()};
   up.onclick=()=>go(10);dn.onclick=()=>go(-10);
   done.onclick=()=>{if(G.lock)return;c.hit(done);c.win2('십 막대가 하나 들어오고 나가요. 일의 자리 숫자는 그대로예요','십 막대가 하나 들어오고 나가요. 일의 자리 숫자는 그대로예요')}}
 
