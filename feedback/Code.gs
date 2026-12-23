@@ -3,17 +3,18 @@
  *
  * - 하나둘 수학 첫 화면의 [피드백]에서 보낸 글을 선생님 메일로 전달해요.
  * - 시트나 드라이브에 저장하지 않아요. 메일만 보내요.
- * - 받는 메일 주소는 코드에 적지 않고 스크립트 속성 FEEDBACK_TO 에서 읽어요.
+ * - 받는 메일 주소는 아래 FEEDBACK_TO 예요. 스크립트 속성 FEEDBACK_TO 를 넣으면 그 주소가 먼저 쓰여요.
  *
  * 설정 방법
  * 1. script.google.com 에서 새 프로젝트를 만들고 이 코드를 붙여 넣어요.
- * 2. [프로젝트 설정] → [스크립트 속성]에서 속성 FEEDBACK_TO, 값에 받을 메일 주소를 넣어요.
+ * 2. (받는 주소를 바꿀 때만) [프로젝트 설정] → [스크립트 속성]에 FEEDBACK_TO 를 넣어요.
  * 3. 함수 목록에서 authorize 를 골라 한 번 실행하고, 메일 보내기 권한을 허용해요.
  * 4. [배포] → [새 배포] → 유형: 웹 앱, 실행: 나, 액세스: 모든 사용자 로 배포해요.
  * 5. 나온 웹 앱 주소(…/exec)를 하나둘 수학 index.html 의 FB_API 에 넣어요.
  *    코드를 고칠 때는 [배포 관리] → 연필 → 버전: 새 버전 으로 배포하면 주소가 그대로예요.
  */
 
+const FEEDBACK_TO = 'mrssam@naver.com';   // 피드백을 받을 메일 주소
 const TYPES = ['오류', '수정보완', '기타'];
 const MAX_TEXT = 2000;     // 내용 글자 수 제한
 const MAX_AUTHOR = 40;     // 작성자 글자 수 제한
@@ -41,8 +42,7 @@ function doGet() {
 }
 
 function send_(x) {
-  const to = PropertiesService.getScriptProperties().getProperty('FEEDBACK_TO');
-  if (!to) throw new Error('받는 메일 주소(FEEDBACK_TO)가 설정되지 않았어요');
+  const to = PropertiesService.getScriptProperties().getProperty('FEEDBACK_TO') || FEEDBACK_TO;
   const type = TYPES.indexOf(x.type) >= 0 ? x.type : '';
   const author = line_(x.author, MAX_AUTHOR);
   const text = String(x.text == null ? '' : x.text).replace(/\r/g, '').slice(0, MAX_TEXT).trim();
@@ -71,7 +71,7 @@ function send_(x) {
 /** 처음 한 번 실행해서 메일 보내기 권한을 허용해요 */
 function authorize() {
   Logger.log('오늘 보낼 수 있는 메일: ' + MailApp.getRemainingDailyQuota() + '건');
-  Logger.log('받는 메일 주소: ' + (PropertiesService.getScriptProperties().getProperty('FEEDBACK_TO') || '(설정 안 됨)'));
+  Logger.log('받는 메일 주소: ' + (PropertiesService.getScriptProperties().getProperty('FEEDBACK_TO') || FEEDBACK_TO));
 }
 
 function line_(s, n) { return String(s == null ? '' : s).replace(/[\r\n\t]/g, ' ').slice(0, n).trim(); }
