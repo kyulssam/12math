@@ -1142,8 +1142,8 @@ function penPos(){const b=$('#penBtn');if(!b)return;const bar=(innerHeight-720*S
   b.style.width=b.style.height=sz+'px';b.style.top=top+'px';b.style.right=(side+30*SC)+'px'}
 function penShow(on){const b=$('#penBtn');b.hidden=!on;if(on)penPos()}
 /* 피드백: 피드백 전용 Apps Script(feedback/Code.gs)로 보내 선생님 메일로 전달해요. 학생 정보는 보내지 않아요.
-   새로 배포한 웹 앱 주소(…/exec)를 아래에 넣어요. */
-const FB_API='';
+   아래는 그 웹 앱 주소예요. */
+const FB_API='https://script.google.com/macros/s/AKfycbxI0Ob4nsq3ydQQ80SNJ7It4WEajBqp9UrGutNjLzH-q7mTTdUrVqaoXmA7kuRG1yaL/exec';
 function fbOpen(){const f=$('#fb');f.hidden=false;$('#fbMsg').textContent='';$('#fbMsg').className='fbmsg';$('#fbSend').disabled=false;try{const a=localStorage.getItem('hanadul-fb-author');if(a&&!$('#fbA').value)$('#fbA').value=a}catch(e){}setTimeout(()=>{const c=document.querySelector('#fb input[name=fbt]:checked')||document.querySelector('#fb input[name=fbt]');c&&c.focus()},50)}
 function fbClose(){$('#fb').hidden=true;$('#fbBtn').focus()}
 $('#fbBtn').onclick=()=>{sfx.tap();fbOpen()};$('#fbClose').onclick=fbClose;
